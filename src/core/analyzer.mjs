@@ -206,10 +206,94 @@ const CONSTRAINT_PATTERNS = [
 ];
 
 /**
- * Extract structured intent, deliverables, constraints, and tech stack from cleaned text.
+ * Extract explicit non-goals or infer a default scope boundary.
+ * @param {string} source
+ * @param {string} combined
+ * @returns {{ nonGoals: string[], hasExplicitNonGoals: boolean }}
+ */
+function extractNonGoals(source, combined) {
+  const nonGoals = [];
+  const seen = new Set();
+
+  const nonGoalRegex = /\b(?:do\s+not|don't|never|avoid|skip|without|leave\s+[^.,;!\n]{1,30}\s+untouched)\s*([^.,;!\n]{3,70})/gi;
+  let match;
+  while ((match = nonGoalRegex.exec(source)) !== null) {
+    const rawClause = match[0].trim();
+    const key = rawClause.toLowerCase();
+    if (!seen.has(key) && nonGoals.length < 5) {
+      seen.add(key);
+      nonGoals.push(rawClause.charAt(0).toUpperCase() + rawClause.slice(1));
+    }
+  }
+
+  if (/\bno\s+breaking\s+changes\b/i.test(combined) && !seen.has('no breaking changes')) {
+    nonGoals.push('Do not introduce breaking changes to existing public APIs');
+  }
+
+  const hasExplicitNonGoals = nonGoals.length > 0;
+  if (!hasExplicitNonGoals) {
+    nonGoals.push('Keep changes strictly scoped; do not modify unrelated files or public APIs');
+  }
+
+  return { nonGoals, hasExplicitNonGoals };
+}
+
+/**
+ * Extract explicit verification commands/criteria or infer a default verification rule.
+ * @param {string} source
+ * @param {string} combined
+ * @returns {{ verification: string[], hasExplicitVerification: boolean }}
+ */
+function extractVerification(source, combined) {
+  const verification = [];
+  const seen = new Set();
+
+  const cmdPatterns = [
+    /`([^`]{2,60})`/g,
+    /\b(?:npm\s+(?:test|run\s+[a-z0-9:_-]+)|pnpm\s+(?:test|run\s+[a-z0-9:_-]+)|yarn\s+(?:test|[a-z0-9:_-]+)|node\s+--test[^\n,;]*|pytest[^\n,;]*|cargo\s+test[^\n,;]*|go\s+test[^\n,;]*|vitest[^\n,;]*|jest[^\n,;]*|tsc\s+--noEmit|eslint[^\n,;]*)\b/gi,
+  ];
+
+  for (const pattern of cmdPatterns) {
+    let match;
+    while ((match = pattern.exec(combined)) !== null) {
+      const candidate = (match[1] || match[0]).trim();
+      if (
+        /\b(?:test|lint|build|check|verify|tsc|eslint|pytest|vitest|jest|cargo|go|node)\b/i.test(candidate)
+      ) {
+        const entry = `Run \`${candidate}\` and confirm it passes`;
+        const key = entry.toLowerCase();
+        if (!seen.has(key) && verification.length < 4) {
+          seen.add(key);
+          verification.push(entry);
+        }
+      }
+    }
+  }
+
+  const criteriaRegex = /\b(?:verify\s+(?:that|by)|acceptance\s+criteria[:\s]+|ensure\s+that|assert\s+that|must\s+pass)\s+([^.,;!\n]{4,70})/gi;
+  let match;
+  while ((match = criteriaRegex.exec(source)) !== null) {
+    const clause = match[0].trim();
+    const key = clause.toLowerCase();
+    if (!seen.has(key) && verification.length < 5) {
+      seen.add(key);
+      verification.push(clause.charAt(0).toUpperCase() + clause.slice(1));
+    }
+  }
+
+  const hasExplicitVerification = verification.length > 0;
+  if (!hasExplicitVerification) {
+    verification.push('Run relevant tests/checks and verify zero regressions');
+  }
+
+  return { verification, hasExplicitVerification };
+}
+
+/**
+ * Extract structured intent, deliverables, constraints, tech stack, non-goals, and verification.
  * @param {string} cleanedText
  * @param {string} [rawPrompt]
- * @returns {{ intent: string, deliverables: string[], constraints: string[], techStack: string[] }}
+ * @returns {{ intent: string, deliverables: string[], constraints: string[], techStack: string[], nonGoals: string[], verification: string[] }}
  */
 export function extractStructure(cleanedText, rawPrompt = '') {
   const source = (cleanedText && cleanedText.trim()) || String(rawPrompt || '').trim();
@@ -297,11 +381,124 @@ export function extractStructure(cleanedText, rawPrompt = '') {
     }
   }
 
-  return { intent, deliverables, constraints, techStack };
+  // 5. Extract non-goals and verification
+  const { nonGoals } = extractNonGoals(source, combined);
+  const { verification } = extractVerification(source, combined);
+
+  return { intent, deliverables, constraints, techStack, nonGoals, verification };
+}
+
+const RISK_DEFINITIONS = {
+  exploration_tax: {
+    id: 'exploration_tax',
+    label: 'Exploration Tax',
+    detail: 'No target file or module scope specified — agents waste 60-80% of tokens searching blind.',
+  },
+  missing_non_goals: {
+    id: 'missing_non_goals',
+    label: 'Missing Boundaries',
+    detail: 'No explicit non-goals — agent may refactor unrelated code or add bloat.',
+  },
+  hallucination_risk: {
+    id: 'hallucination_risk',
+    label: 'Hallucination Risk',
+    detail: 'No verification command or acceptance criteria defined.',
+  },
+  context_rot_risk: {
+    id: 'context_rot_risk',
+    label: 'Context Rot Risk',
+    detail: 'Multiple unseparated concerns in one prompt — increases turn-loop drift.',
+  },
+  token_bloat: {
+    id: 'token_bloat',
+    label: 'Token Bloat',
+    detail: "Conversational filler and repetition inflate every turn's input cost.",
+  },
+};
+
+/**
+ * Diagnose failure risks and compute a 0-100 quality score for a raw prompt.
+ * @param {string} rawPrompt
+ * @param {object} [extracted]
+ * @returns {{ beforeScore: number, risks: Array<{ id: string, label: string, detail: string }> }}
+ */
+export function diagnosePrompt(rawPrompt, extracted = {}) {
+  const raw = String(rawPrompt || '').trim();
+  if (!raw) {
+    return {
+      beforeScore: 0,
+      risks: [
+        RISK_DEFINITIONS.exploration_tax,
+        RISK_DEFINITIONS.missing_non_goals,
+        RISK_DEFINITIONS.hallucination_risk,
+      ],
+    };
+  }
+
+  const risks = [];
+  let score = 100;
+
+  // 1. Token bloat: conversational filler / repetition
+  const noiseCount = Array.isArray(extracted.noiseRemoved)
+    ? extracted.noiseRemoved.length
+    : stripNoise(raw).noiseRemoved.length;
+  if (noiseCount >= 1) {
+    risks.push(RISK_DEFINITIONS.token_bloat);
+    score -= Math.min(25, noiseCount * 6);
+  }
+
+  // 2. Exploration tax: missing file paths, modules, endpoints, or backticked symbols
+  const hasScope =
+    /(?:^|[\s`"'(])(?:[a-z0-9_.-]+\/)+[a-z0-9_.-]+/i.test(raw) ||
+    /\b[a-z0-9_-]+\.(?:mjs|js|ts|tsx|jsx|py|go|rs|json|css|html|sql|md|yaml|yml)\b/i.test(raw) ||
+    /`[a-zA-Z_$][a-zA-Z0-9_.$()-]{1,40}`/.test(raw) ||
+    /\b(?:in|under|within|module|file|directory|folder|endpoint)\s+[a-z0-9_./-]{2,40}/i.test(raw);
+  if (!hasScope) {
+    risks.push(RISK_DEFINITIONS.exploration_tax);
+    score -= 20;
+  }
+
+  // 3. Missing non-goals / boundaries
+  const { hasExplicitNonGoals } = extractNonGoals(raw, raw);
+  if (!hasExplicitNonGoals) {
+    risks.push(RISK_DEFINITIONS.missing_non_goals);
+    score -= 15;
+  }
+
+  // 4. Hallucination risk: missing verification command or acceptance criteria
+  const { hasExplicitVerification } = extractVerification(raw, raw);
+  if (!hasExplicitVerification) {
+    risks.push(RISK_DEFINITIONS.hallucination_risk);
+    score -= 20;
+  }
+
+  // 5. Context rot risk: multiple unseparated concerns in one prompt
+  const concernTransitions = raw.match(/\b(?:and\s+also|oh\s+and|by\s+the\s+way|plus\s+also|on\s+top\s+of\s+that|separately|also\s+need)\b/gi) || [];
+  const sentenceCount = raw.split(/[.!?]+\s+|\n+/).filter((s) => s.trim().length > 10).length;
+  const hasStructuredList = /(?:^|\n)\s*(?:[-*]|\d+\.|##)\s+/m.test(raw);
+  if (concernTransitions.length >= 1 || (sentenceCount >= 4 && !hasStructuredList)) {
+    risks.push(RISK_DEFINITIONS.context_rot_risk);
+    score -= 15;
+  }
+
+  // 6. Vague verbs without concrete deliverables
+  const hasVagueVerb = /\b(?:fix\s+it|make\s+it\s+better|improve\s+it|clean\s+it\s+up|sort\s+it\s+out|handle\s+it|help\s+me\s+with\s+this)\b/i.test(raw);
+  const deliverables = Array.isArray(extracted.deliverables) ? extracted.deliverables : [];
+  const hasGenericDeliverable =
+    deliverables.length === 1 &&
+    deliverables[0].startsWith('Complete, production-ready solution');
+  if (hasVagueVerb || (hasGenericDeliverable && raw.split(/\s+/).length < 8)) {
+    score -= 15;
+  }
+
+  return {
+    beforeScore: Math.max(0, Math.min(100, Math.round(score))),
+    risks,
+  };
 }
 
 /**
- * Run full prompt analysis: noise stripping, persona detection, structure extraction, and token estimation.
+ * Run full prompt analysis: noise stripping, persona detection, structure extraction, diagnostics, and token estimation.
  * @param {string} rawPrompt
  */
 export function analyzePrompt(rawPrompt) {
@@ -310,6 +507,7 @@ export function analyzePrompt(rawPrompt) {
   const persona = detectPersona(cleanedText || raw);
   const structure = extractStructure(cleanedText, raw);
   const rawTokens = estimateTokens(raw);
+  const diagnostic = diagnosePrompt(raw, { ...structure, noiseRemoved });
 
   return {
     rawPrompt: raw,
@@ -321,6 +519,9 @@ export function analyzePrompt(rawPrompt) {
     deliverables: structure.deliverables,
     constraints: structure.constraints,
     techStack: structure.techStack,
+    nonGoals: structure.nonGoals,
+    verification: structure.verification,
     noiseRemoved,
+    diagnostic,
   };
 }

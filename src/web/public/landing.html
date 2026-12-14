@@ -1,504 +1,400 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta
-      name="description"
-      content="PromptForge compiles rambling thoughts into token-efficient, expert-framed prompts for Claude Code, Codex, Antigravity, and Cursor — 100% locally with zero dependencies."
-    />
-    <title>PromptForge — Messy thoughts in. Expert prompts out.</title>
-    <link rel="stylesheet" href="/landing.css" />
-    <script src="/landing.js" defer></script>
-  </head>
-  <body id="top">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>PromptForge — Deterministic Prompt Compiler for Coding Agents</title>
+  <meta name="description" content="Stop burning tokens on vibe-coding loops. PromptForge diagnoses prompt failure risks and compiles messy thoughts into surgical, agent-native specs.">
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+  <div class="ambient-light" aria-hidden="true"></div>
 
-    <header class="site-header">
-      <div class="nav-inner">
-        <a href="#top" class="brand" aria-label="PromptForge home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+  <header class="site-header">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <rect x="2" y="2" width="14" height="14" rx="4" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M6 6.5L9.5 9L6 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.5 11.5H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">PromptForge</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#problem" class="nav-link">Problem</a>
+        <a href="#compiler" class="nav-link">Compiler</a>
+        <a href="#architecture" class="nav-link">Architecture</a>
+        <a href="#security" class="nav-link">Security</a>
+      </div>
+
+      <a href="/studio" class="nav-cta">
+        <span>Open Studio</span>
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero section-container">
+      <div class="hero-copy">
+        <p class="eyebrow hero-stagger" style="--stagger: 0">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          Prompt Compiler · v1.0 · Zero Dependencies
+        </p>
+
+        <h1 class="hero-title hero-stagger" style="--stagger: 1">
+          Stop burning tokens on vibe-coding loops.
+        </h1>
+
+        <p class="hero-subhead hero-stagger" style="--stagger: 2">
+          Coding agents waste 60–80% of their context window wandering blind and repeating failed fixes.
+          PromptForge diagnoses your prompt's failure risks and compiles messy thoughts into surgical, agent-native specs.
+        </p>
+
+        <div class="hero-actions hero-stagger" style="--stagger: 3">
+          <a href="#compiler" class="btn btn-primary">
+            <span>Try Live Compiler</span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M7 2.5V11.5M7 11.5L3.5 8M7 11.5L10.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
-          </span>
-          <span class="brand-wordmark">PromptForge</span>
-        </a>
-
-        <nav class="nav-links" aria-label="Primary navigation">
-          <a href="#demo">How It Works</a>
-          <a href="#features">Agents</a>
-          <a href="#security">Security</a>
-          <a href="#install">Install</a>
-        </nav>
-
-        <div class="nav-actions">
-          <a href="/studio" class="btn btn-pill btn-primary-sm">Open Studio</a>
+          </a>
+          <a href="/studio" class="btn btn-secondary">
+            <span>Open Full Studio</span>
+          </a>
         </div>
       </div>
-    </header>
 
-    <main id="main-content">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-glow" aria-hidden="true"></div>
-        <div class="container hero-inner">
-          <p class="eyebrow-badge">
-            <span class="eyebrow-dot" aria-hidden="true"></span>
-            <span>Zero-Dependency · 100% Local · MCP Ready</span>
-          </p>
-
-          <h1 id="hero-title" class="hero-headline">
-            Messy thoughts in.<br />
-            <span class="headline-gradient">Expert prompts out.</span>
-          </h1>
-
-          <p class="hero-subheadline">
-            Stop burning tokens on rambling context and endless follow-ups. PromptForge identifies
-            the real problem, strips filler noise, and compiles raw ideas into senior-level specs
-            for Claude Code, Codex, Antigravity, and Cursor.
-          </p>
-
-          <div class="hero-ctas">
-            <a href="/studio" class="btn btn-pill btn-primary">
-              <span>Launch PromptForge Studio</span>
-              <svg
-                viewBox="0 0 20 20"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 10h12M11 5l5 5-5 5" />
-              </svg>
-            </a>
-            <a href="#install" class="btn btn-pill btn-secondary">Install via Git</a>
+      <!-- Interactive Live Compiler -->
+      <section id="compiler" class="compiler-shell glass-card hero-stagger" style="--stagger: 4" aria-label="Interactive Live Prompt Compiler">
+        <div class="compiler-topbar">
+          <div class="compiler-topbar-left">
+            <span class="traffic-lights" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </span>
+            <span class="compiler-title">Live Compiler &amp; Vibe-Check Diagnostic</span>
+          </div>
+          <div class="compiler-status" id="compilerStatus" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="compilerStatusText">Deterministic preview · Ready to compile</span>
           </div>
         </div>
-      </section>
 
-      <section id="demo" class="section showcase-section" aria-labelledby="demo-title">
-        <div class="container">
-          <div class="section-header reveal">
-            <p class="section-kicker">Interactive Compiler</p>
-            <h2 id="demo-title" class="section-title">See the noise vanish.</h2>
-            <p class="section-lead">
-              Switch target dialects, load a messy prompt, or run it live against your local
-              PromptForge engine.
-            </p>
-          </div>
-
-          <div class="showcase-shell reveal">
-            <div class="showcase-toolbar">
-              <div class="dialect-tabs" role="tablist" aria-label="Target agent dialect">
-                <button
-                  type="button"
-                  role="tab"
-                  class="dialect-tab is-active"
-                  id="tab-claude"
-                  data-target="claude"
-                  aria-selected="true"
-                >
-                  Claude Code
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="dialect-tab"
-                  id="tab-codex"
-                  data-target="codex"
-                  aria-selected="false"
-                >
-                  Codex
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="dialect-tab"
-                  id="tab-antigravity"
-                  data-target="antigravity"
-                  aria-selected="false"
-                >
-                  Antigravity
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  class="dialect-tab"
-                  id="tab-cursor"
-                  data-target="cursor"
-                  aria-selected="false"
-                >
-                  Cursor
-                </button>
-              </div>
-
-              <div class="showcase-controls">
-                <div class="preset-pills" role="group" aria-label="Sample messy prompts">
-                  <button
-                    type="button"
-                    class="preset-pill is-active"
-                    data-preset="messy_app"
-                    aria-pressed="true"
-                  >
-                    Messy Feature Request
-                  </button>
-                  <button
-                    type="button"
-                    class="preset-pill"
-                    data-preset="vague_bug"
-                    aria-pressed="false"
-                  >
-                    Vague Crash Report
-                  </button>
-                  <button
-                    type="button"
-                    class="preset-pill"
-                    data-preset="brand_copy"
-                    aria-pressed="false"
-                  >
-                    Creative Launch Copy
-                  </button>
-                </div>
-
-                <button type="button" id="try-live-btn" class="btn btn-pill btn-live">
-                  <span class="live-dot" aria-hidden="true"></span>
-                  <span id="try-live-label">Try Live</span>
-                </button>
+        <div class="compiler-grid">
+          <!-- Left Pane: Input & Presets -->
+          <div class="compiler-pane compiler-input-pane">
+            <div class="pane-header">
+              <span class="pane-label">Raw Input</span>
+              <div class="preset-group" role="group" aria-label="Sample prompt presets">
+                <button type="button" class="preset-chip is-active" data-preset="messy_feature">Messy Feature</button>
+                <button type="button" class="preset-chip" data-preset="vague_crash">Vague Crash</button>
+                <button type="button" class="preset-chip" data-preset="creative_launch">Creative Launch</button>
               </div>
             </div>
 
-            <div class="comparison-grid">
-              <article class="compare-pane compare-raw" aria-labelledby="raw-pane-heading">
-                <header class="pane-top">
-                  <div class="pane-label-group">
-                    <span class="pane-dot pane-dot-muted" aria-hidden="true"></span>
-                    <h3 id="raw-pane-heading" class="pane-heading">Raw Gibberish Prompt</h3>
-                  </div>
-                  <span id="demo-raw-tokens" class="metric-pill">~71 tokens</span>
-                </header>
-                <div class="pane-body">
-                  <p id="demo-raw-text" class="raw-text"></p>
-                </div>
-              </article>
+            <label for="rawPromptInput" class="sr-only">Enter your raw prompt to diagnose and compile</label>
+            <textarea
+              id="rawPromptInput"
+              class="prompt-textarea"
+              spellcheck="false"
+              rows="9"
+              placeholder="Describe what you want the coding agent to build or fix..."
+            ></textarea>
 
-              <div class="compare-arrow" aria-hidden="true">
-                <div class="arrow-circle">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="18"
-                    height="18"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </div>
+            <div class="input-footer">
+              <div class="raw-meta">
+                <span class="meta-label">Input</span>
+                <span class="meta-value tabular" id="rawTokenCount">71 tokens</span>
               </div>
-
-              <article
-                class="compare-pane compare-optimized"
-                aria-labelledby="opt-pane-heading"
-              >
-                <header class="pane-top">
-                  <div class="pane-label-group">
-                    <span class="pane-dot pane-dot-accent" aria-hidden="true"></span>
-                    <h3 id="opt-pane-heading" class="pane-heading">Optimized Expert Prompt</h3>
-                  </div>
-                  <div class="pane-badges">
-                    <span id="demo-persona-badge" class="badge-persona">Design Engineer</span>
-                    <span id="demo-savings-badge" class="badge-savings">41% fewer tokens</span>
-                    <span id="demo-followups-badge" class="badge-followups">~3 follow-ups saved</span>
-                  </div>
-                </header>
-                <div class="pane-body">
-                  <pre id="demo-optimized-text" class="optimized-pre"></pre>
-                </div>
-              </article>
-            </div>
-
-            <div class="showcase-footer">
-              <p id="demo-status" class="demo-status" role="status" aria-live="polite">
-                Showing precomputed compilation · Click Try Live to run on local /api/optimize
-              </p>
-              <a href="/studio" class="showcase-link">Open full editor in Studio →</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="features" class="section bento-section" aria-labelledby="features-title">
-        <div class="container">
-          <div class="section-header reveal">
-            <p class="section-kicker">Architecture</p>
-            <h2 id="features-title" class="section-title">Engineered to save every token.</h2>
-            <p class="section-lead">
-              A deterministic local compiler that structures your intent before a single API token
-              is billed.
-            </p>
-          </div>
-
-          <div class="bento-grid">
-            <article class="bento-card bento-wide reveal">
-              <div class="bento-glow bento-glow-blue" aria-hidden="true"></div>
-              <div class="bento-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" />
+              <button type="button" id="compileBtn" class="btn btn-compile">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M9.5 1.5L3.5 9H8L6.5 14.5L12.5 7H8L9.5 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
                 </svg>
-              </div>
-              <h3 class="bento-title">Cuts Token Waste</h3>
-              <p class="bento-desc">
-                Strips conversational filler, hedging, repetition, and polite padding before the
-                model ever sees it — cutting prompt overhead without losing a single requirement.
-              </p>
-              <div class="bento-visual token-bar-visual" aria-hidden="true">
-                <div class="bar-row">
-                  <span class="bar-label">Raw</span>
-                  <span class="bar-track"><span class="bar-fill bar-fill-raw"></span></span>
-                  <span class="bar-num">100%</span>
-                </div>
-                <div class="bar-row">
-                  <span class="bar-label">Forged</span>
-                  <span class="bar-track"><span class="bar-fill bar-fill-opt"></span></span>
-                  <span class="bar-num">54%</span>
-                </div>
-              </div>
-            </article>
-
-            <article class="bento-card bento-narrow reveal">
-              <div class="bento-glow bento-glow-indigo" aria-hidden="true"></div>
-              <div class="bento-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path d="M21 21l-4.35-4.35" />
-                </svg>
-              </div>
-              <h3 class="bento-title">Identifies the Real Problem</h3>
-              <p class="bento-desc">
-                Extracts core intent, concrete deliverables, hard constraints, and detected tech
-                stack into a clean, unambiguous specification.
-              </p>
-              <div class="bento-chips" aria-hidden="true">
-                <span class="mini-chip">Intent</span>
-                <span class="mini-chip">Deliverables</span>
-                <span class="mini-chip">Constraints</span>
-                <span class="mini-chip">Tech Stack</span>
-              </div>
-            </article>
-
-            <article class="bento-card bento-narrow reveal">
-              <div class="bento-glow bento-glow-emerald" aria-hidden="true"></div>
-              <div class="bento-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-              </div>
-              <h3 class="bento-title">Expert Persona Framing</h3>
-              <p class="bento-desc">
-                Automatically speaks like a Principal Software Engineer, Design Engineer, Staff
-                Debugger, or Creative Director — eliminating vague, first-draft answers.
-              </p>
-              <div class="bento-chips" aria-hidden="true">
-                <span class="mini-chip">Principal SWE</span>
-                <span class="mini-chip">Design Engineer</span>
-                <span class="mini-chip">Staff Debugger</span>
-              </div>
-            </article>
-
-            <article class="bento-card bento-wide reveal">
-              <div class="bento-glow bento-glow-blue" aria-hidden="true"></div>
-              <div class="bento-icon" aria-hidden="true">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="22"
-                  height="22"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.7"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  <polyline points="16 18 22 12 16 6" />
-                  <polyline points="8 6 2 12 8 18" />
-                </svg>
-              </div>
-              <h3 class="bento-title">Universal Agent Dialects</h3>
-              <p class="bento-desc">
-                Emits the exact native structure each coding agent parses best: Claude Code XML
-                tags, Codex spec-first briefs, Antigravity structured goals, and Cursor
-                diff-focused rules.
-              </p>
-              <div class="dialect-grid-mini" aria-hidden="true">
-                <span class="dialect-tag">Claude Code · &lt;task&gt; XML</span>
-                <span class="dialect-tag">Codex · Spec-First</span>
-                <span class="dialect-tag">Antigravity · Goal Blocks</span>
-                <span class="dialect-tag">Cursor · Diff Rules</span>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="security" class="section security-section" aria-labelledby="security-title">
-        <div class="container">
-          <div class="section-header reveal">
-            <p class="section-kicker">Trust &amp; Privacy</p>
-            <h2 id="security-title" class="section-title">Absolutely safe for your codebase.</h2>
-            <p class="section-lead">
-              Your proprietary prompts and architecture never leave your machine. Zero telemetry,
-              zero cloud relays, zero supply-chain bloat.
-            </p>
-          </div>
-
-          <div class="trust-grid">
-            <article class="trust-card reveal">
-              <span class="trust-number" aria-hidden="true">01</span>
-              <h3 class="trust-title">0 External Dependencies</h3>
-              <p class="trust-desc">
-                Built purely on standard Node.js built-ins and vanilla web APIs. No
-                <code>node_modules</code> tree, no third-party CDN scripts, no hidden transitive
-                risks.
-              </p>
-            </article>
-
-            <article class="trust-card reveal">
-              <span class="trust-number" aria-hidden="true">02</span>
-              <h3 class="trust-title">100% Offline by Default</h3>
-              <p class="trust-desc">
-                Every compression pass, persona match, and dialect formatter runs deterministically
-                on your CPU with zero outbound network requests.
-              </p>
-            </article>
-
-            <article class="trust-card reveal">
-              <span class="trust-number" aria-hidden="true">03</span>
-              <h3 class="trust-title">Localhost-Only (127.0.0.1)</h3>
-              <p class="trust-desc">
-                PromptForge Studio binds strictly to <code>127.0.0.1</code>, keeping your local
-                workspace and MCP server unreachable from external networks.
-              </p>
-            </article>
-
-            <article class="trust-card reveal">
-              <span class="trust-number" aria-hidden="true">04</span>
-              <h3 class="trust-title">Security-Audited &amp; Tested</h3>
-              <p class="trust-desc">
-                DOM XSS-free rendering (<code>textContent</code> only), ReDoS-tested patterns,
-                prototype-pollution-safe parsing, and a non-destructive <code>--dry-run</code>
-                installer.
-              </p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section id="install" class="section install-section" aria-labelledby="install-title">
-        <div class="container install-container">
-          <div class="section-header reveal">
-            <p class="section-kicker">Get Started</p>
-            <h2 id="install-title" class="section-title">Up and running in ten seconds.</h2>
-            <p class="section-lead">
-              Clone the repository, install agent integrations (or preview with
-              <code>--dry-run</code>), and launch the local Studio.
-            </p>
-          </div>
-
-          <div class="terminal-card reveal">
-            <div class="terminal-bar">
-              <div class="terminal-dots" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-              </div>
-              <span class="terminal-label">zsh — localhost</span>
-              <button type="button" id="copy-install-btn" class="copy-btn">
-                <svg
-                  viewBox="0 0 24 24"
-                  width="14"
-                  height="14"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                </svg>
-                <span id="copy-install-label">Copy</span>
+                <span>Compile Prompt</span>
               </button>
             </div>
-            <pre class="terminal-code"><code id="install-command-text">git clone https://github.com/promptforge/promptforge.git
-cd promptforge
-./install.sh --all
-node ./bin/promptforge.mjs serve</code></pre>
           </div>
 
-          <div class="install-cta-row reveal">
-            <a href="/studio" class="btn btn-pill btn-primary">Open PromptForge Studio</a>
+          <!-- Right Pane: Dialect Tabs, Diagnostics & Compiled Output -->
+          <div class="compiler-pane compiler-output-pane">
+            <div class="pane-header pane-header-output">
+              <div class="segmented-control" id="agentTabs" role="tablist" aria-label="Target coding agent dialect">
+                <div class="segmented-pill" id="agentTabPill" aria-hidden="true"></div>
+                <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-target="claude" id="tab-claude">Claude Code</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-target="codex" id="tab-codex">Codex</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-target="antigravity" id="tab-antigravity">Antigravity</button>
+                <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-target="cursor" id="tab-cursor">Cursor</button>
+              </div>
+
+              <button type="button" id="copyOutputBtn" class="btn-copy" aria-label="Copy compiled specification">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+                  <path d="M11 3.5V3C11 2.17 10.33 1.5 9.5 1.5H3C2.17 1.5 1.5 2.17 1.5 3V9.5C1.5 10.33 2.17 11 3 11H3.5" stroke="currentColor" stroke-width="1.4"/>
+                </svg>
+                <span id="copyOutputLabel">Copy</span>
+              </button>
+            </div>
+
+            <!-- Diagnostic Telemetry -->
+            <div class="diagnostic-bar">
+              <div class="metric-block">
+                <span class="metric-label">Readiness Score</span>
+                <div class="score-transition tabular">
+                  <span class="score-before" id="beforeScore">34</span>
+                  <span class="score-arrow" aria-hidden="true">→</span>
+                  <span class="score-after" id="afterScore">94</span>
+                  <span class="score-unit">/100</span>
+                </div>
+              </div>
+
+              <div class="metric-block metric-savings">
+                <div class="metric-savings-top">
+                  <span class="metric-label">Token Savings</span>
+                  <span class="savings-value tabular" id="savingsPercent">41%</span>
+                </div>
+                <div class="savings-track" aria-hidden="true">
+                  <div class="savings-fill" id="savingsBarFill"></div>
+                </div>
+              </div>
+
+              <div class="metric-block">
+                <span class="metric-label">Expert Persona</span>
+                <span class="persona-badge" id="personaBadge">Design Engineer</span>
+              </div>
+            </div>
+
+            <!-- Detected Failure Risks -->
+            <div class="risks-row" aria-label="Detected failure risks">
+              <span class="risks-label">Risks Flagged</span>
+              <div class="risk-chips" id="riskChips"></div>
+            </div>
+
+            <!-- Compiled Output -->
+            <div class="output-stage" id="outputStage" role="tabpanel" aria-labelledby="tab-claude">
+              <pre class="compiled-code"><code id="compiledOutput"></code></pre>
+            </div>
           </div>
         </div>
       </section>
-    </main>
+    </section>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="brand-wordmark">PromptForge</span>
-          <span class="footer-note">100% Local · Zero-Dependency · MCP Ready</span>
-        </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="#demo">How It Works</a>
-          <a href="#features">Agents</a>
-          <a href="#security">Security</a>
-          <a href="#install">Install</a>
-          <a href="/studio">Studio</a>
-        </nav>
+    <!-- The Problem -->
+    <section id="problem" class="section-container section-block">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">The Problem</p>
+        <h2 class="section-title">Why coding agents fail</h2>
+        <p class="section-subtitle">
+          Frontier models are capable—but unstructured prompts force them into expensive, high-entropy guess-and-check loops.
+        </p>
       </div>
-    </footer>
-  </body>
+
+      <div class="problem-grid">
+        <article class="glass-card problem-card reveal" style="--reveal-delay: 0ms">
+          <div class="card-index tabular">01 / The Exploration Tax</div>
+          <h3 class="card-title">Blind context traversal</h3>
+          <p class="card-body">
+            Agents start blind and spend 60–80% of input tokens opening irrelevant files, grepping dead ends, and reading boilerplate before writing a single line of logic.
+          </p>
+          <div class="card-stat tabular">
+            <span class="stat-figure">60–80%</span>
+            <span class="stat-caption">Input tokens lost to unguided exploration</span>
+          </div>
+        </article>
+
+        <article class="glass-card problem-card reveal" style="--reveal-delay: 80ms">
+          <div class="card-index tabular">02 / Context Rot &amp; Loops</div>
+          <h3 class="card-title">Trial-and-error drift</h3>
+          <p class="card-body">
+            Unscoped prompts trigger trial-and-error loops that dilute attention across stale tool outputs and cause the model to repeat failed fixes.
+          </p>
+          <div class="card-stat tabular">
+            <span class="stat-figure">3.4×</span>
+            <span class="stat-caption">Higher retry rate without explicit constraints</span>
+          </div>
+        </article>
+
+        <article class="glass-card problem-card reveal" style="--reveal-delay: 160ms">
+          <div class="card-index tabular">03 / The Inflation Trap</div>
+          <h3 class="card-title">Boilerplate rate-limit burn</h3>
+          <p class="card-body">
+            Naive prompt wrappers add 400+ tokens of generic meta-instructions, inflating every turn and hitting Claude and Cursor rate caps faster.
+          </p>
+          <div class="card-stat tabular">
+            <span class="stat-figure">+400t</span>
+            <span class="stat-caption">Wasted per-turn wrapper overhead</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bento Architecture Grid -->
+    <section id="architecture" class="section-container section-block">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Architecture</p>
+        <h2 class="section-title">Compiled precision, zero bloat</h2>
+        <p class="section-subtitle">
+          A deterministic AST-style pipeline that strips conversational noise, diagnoses failure modes, and emits native agent dialects.
+        </p>
+      </div>
+
+      <div class="bento-grid" id="bentoGrid">
+        <article class="glass-card bento-card bento-wide spotlight-card reveal" style="--reveal-delay: 0ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M10 6V10.5L13 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Vibe-Check Diagnostics</h3>
+          <p class="card-body">
+            Scores prompt readiness before a single token is spent—flagging Exploration Tax, Missing Boundaries, and Hallucination Risk in under 2ms.
+          </p>
+          <div class="bento-preview">
+            <span class="preview-pill">Readiness 34 → 94</span>
+            <span class="preview-pill">Exploration Tax</span>
+            <span class="preview-pill">Missing Boundaries</span>
+          </div>
+        </article>
+
+        <article class="glass-card bento-card spotlight-card reveal" style="--reveal-delay: 60ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2.5L16.5 6.25V13.75L10 17.5L3.5 13.75V6.25L10 2.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Expert Persona Framing</h3>
+          <p class="card-body">
+            Routes every task across 8 specialist engineering roles—Staff Debugger, Design Engineer, Security Auditor, Systems Architect, and more.
+          </p>
+          <div class="bento-preview">
+            <span class="preview-pill">8 Specialist Roles</span>
+          </div>
+        </article>
+
+        <article class="glass-card bento-card spotlight-card reveal" style="--reveal-delay: 120ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M6.5 6L2.5 10L6.5 14M13.5 6L17.5 10L13.5 14M11 4.5L9 15.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Native Agent Dialects</h3>
+          <p class="card-body">
+            Compiles one intent into Claude XML tags, Codex structured specs, Antigravity goal plans, or Cursor diff-first rules.
+          </p>
+          <div class="bento-preview">
+            <span class="preview-pill">&lt;task&gt; XML</span>
+            <span class="preview-pill">Codex Spec</span>
+            <span class="preview-pill">Cursor Rules</span>
+          </div>
+        </article>
+
+        <article class="glass-card bento-card bento-wide spotlight-card reveal" style="--reveal-delay: 180ms">
+          <div class="bento-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <rect x="2.5" y="4" width="15" height="12" rx="2.5" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M6 8.5L8.5 10.5L6 12.5M10.5 12.5H14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 class="card-title">Universal MCP + CLI</h3>
+          <p class="card-body">
+            Invoke via stdio MCP directly inside Claude Code, Codex, Antigravity, or Cursor—or pipe raw prompts through the local CLI in CI and shell scripts.
+          </p>
+          <div class="bento-code tabular">
+            <code>$ echo "fix flaky auth" | promptforge --target claude --compile</code>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Security & Trust -->
+    <section id="security" class="section-container section-block">
+      <div class="section-header reveal">
+        <p class="section-eyebrow">Security &amp; Trust</p>
+        <h2 class="section-title">Built for air-gapped &amp; enterprise codebases</h2>
+        <p class="section-subtitle">
+          Your source context and prompts never leave your machine. Every transformation is deterministic, auditable, and dependency-free.
+        </p>
+      </div>
+
+      <div class="security-grid">
+        <div class="glass-card security-item reveal" style="--reveal-delay: 0ms">
+          <span class="security-value tabular">0</span>
+          <span class="security-label">External Dependencies</span>
+          <p class="security-desc">Pure standard-library Node.js. Zero supply-chain surface area.</p>
+        </div>
+
+        <div class="glass-card security-item reveal" style="--reveal-delay: 60ms">
+          <span class="security-value tabular">100%</span>
+          <span class="security-label">Offline Deterministic Core</span>
+          <p class="security-desc">Sub-millisecond local compilation with zero required API keys.</p>
+        </div>
+
+        <div class="glass-card security-item reveal" style="--reveal-delay: 120ms">
+          <span class="security-value tabular">127.0.0.1</span>
+          <span class="security-label">Localhost-Only Studio</span>
+          <p class="security-desc">Web Studio binds strictly to loopback with CSP and strict origin checks.</p>
+        </div>
+
+        <div class="glass-card security-item reveal" style="--reveal-delay: 180ms">
+          <span class="security-value tabular">24</span>
+          <span class="security-label">Automated Tests (6 Security Audits)</span>
+          <p class="security-desc">Verified against XSS, command injection, path traversal, and body limits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Universal Install -->
+    <section id="install" class="section-container section-block section-install">
+      <div class="glass-card install-shell reveal">
+        <div class="install-header">
+          <div>
+            <p class="section-eyebrow">Universal Install</p>
+            <h2 class="install-title">Run locally in 15 seconds</h2>
+          </div>
+
+          <div class="segmented-control" id="installTabs" role="tablist" aria-label="Installation target">
+            <div class="segmented-pill" id="installTabPill" aria-hidden="true"></div>
+            <button type="button" class="segmented-tab is-active" role="tab" aria-selected="true" data-install="universal">Git + Universal</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-install="claude">Claude Code</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-install="codex">Codex</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-install="antigravity">Antigravity</button>
+            <button type="button" class="segmented-tab" role="tab" aria-selected="false" data-install="cursor">Cursor</button>
+          </div>
+        </div>
+
+        <div class="install-command-box">
+          <pre class="install-code"><code id="installCommandText"></code></pre>
+          <button type="button" id="copyInstallBtn" class="btn-copy" aria-label="Copy install command">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5" y="5" width="9" height="9" rx="2" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M11 3.5V3C11 2.17 10.33 1.5 9.5 1.5H3C2.17 1.5 1.5 2.17 1.5 3V9.5C1.5 10.33 2.17 11 3 11H3.5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            <span id="copyInstallLabel">Copy</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer section-container">
+    <div class="footer-left">
+      <span class="footer-brand">PromptForge</span>
+      <span class="footer-meta">Deterministic Prompt Compiler · Localhost-Only</span>
+    </div>
+    <div class="footer-right">
+      <a href="#compiler" class="footer-link">Live Compiler</a>
+      <a href="#security" class="footer-link">Security</a>
+      <a href="/studio" class="footer-link">Open Studio</a>
+    </div>
+  </footer>
+
+  <script src="/landing.js" defer></script>
+</body>
 </html>

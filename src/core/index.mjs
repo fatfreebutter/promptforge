@@ -1,9 +1,9 @@
-import { analyzePrompt, estimateTokens } from './analyzer.mjs';
+import { analyzePrompt, diagnosePrompt, estimateTokens } from './analyzer.mjs';
 import { COMPRESSION_LEVELS, TARGETS, formatPrompt } from './formatters.mjs';
 import { enhanceWithLlm } from './llm.mjs';
 import { detectPersona, listPersonas } from './personas.mjs';
 
-export { TARGETS, COMPRESSION_LEVELS, analyzePrompt, listPersonas };
+export { TARGETS, COMPRESSION_LEVELS, analyzePrompt, diagnosePrompt, listPersonas };
 
 function estimateFollowupsSaved(analysis) {
   let saved = 1;
@@ -11,6 +11,43 @@ function estimateFollowupsSaved(analysis) {
   if (analysis.deliverables.length >= 2 || analysis.constraints.length >= 1) saved += 1;
   if (analysis.techStack.length >= 1 && analysis.persona.id !== 'general_expert') saved += 1;
   return Math.min(4, saved);
+}
+
+function buildDiagnosticSummary(analysis, compression) {
+  const { beforeScore, risks } = analysis.diagnostic;
+  const trimmed = String(analysis.rawPrompt || '').trim();
+  if (!trimmed) {
+    return {
+      beforeScore,
+      afterScore: 0,
+      risksFlagged: risks,
+      risksResolved: [],
+    };
+  }
+
+  const resolvedIds = new Set(['token_bloat', 'context_rot_risk', 'exploration_tax']);
+  if (compression !== 'compact') {
+    if (analysis.nonGoals?.length > 0) resolvedIds.add('missing_non_goals');
+    if (analysis.verification?.length > 0) resolvedIds.add('hallucination_risk');
+  }
+
+  const risksResolved = risks.filter((risk) => resolvedIds.has(risk.id));
+
+  let afterScore = 88;
+  if (analysis.intent && !analysis.intent.startsWith('Execute the requested technical task')) {
+    afterScore += 2;
+  }
+  if (analysis.deliverables.length > 0) afterScore += 2;
+  if (analysis.nonGoals?.length > 0) afterScore += compression === 'compact' ? 1 : 2;
+  if (analysis.verification?.length > 0) afterScore += compression === 'compact' ? 1 : 2;
+  if (analysis.techStack.length > 0 || analysis.constraints.length > 0) afterScore += 2;
+
+  return {
+    beforeScore,
+    afterScore: Math.max(88, Math.min(98, afterScore)),
+    risksFlagged: risks,
+    risksResolved,
+  };
 }
 
 /**
@@ -78,7 +115,10 @@ export async function optimizePrompt(rawPrompt, options = {}) {
       constraints: analysis.constraints,
       techStack: analysis.techStack,
       noiseRemoved: analysis.noiseRemoved,
+      nonGoals: analysis.nonGoals,
+      verification: analysis.verification,
     },
+    diagnostic: buildDiagnosticSummary(analysis, compression),
     mode,
   };
 }

@@ -25,7 +25,15 @@ function formatBullets(items) {
 }
 
 function buildContext(analysis, compression) {
-  const { persona, intent, deliverables, constraints, techStack } = analysis;
+  const {
+    persona,
+    intent,
+    deliverables = [],
+    constraints = [],
+    techStack = [],
+    nonGoals = [],
+    verification: extractedVerification = [],
+  } = analysis;
   const domainRules = persona.domainRules || [];
   const verificationRules = persona.verificationRules || [];
 
@@ -43,7 +51,8 @@ function buildContext(analysis, compression) {
       objective: intent,
       deliverables: deliverables.slice(0, 3),
       constraints: compactConstraints,
-      verification: verificationRules.slice(0, 1),
+      nonGoals: [],
+      verification: [],
     };
   }
 
@@ -54,7 +63,13 @@ function buildContext(analysis, compression) {
       ...domainRules,
     ]);
 
+    const detailedNonGoals = dedupe([
+      ...nonGoals,
+      'Do not refactor unrelated modules or introduce unrequested dependencies.',
+    ]);
+
     const detailedVerification = dedupe([
+      ...extractedVerification,
       ...verificationRules,
       'Check boundary inputs, empty/null states, and failure paths.',
       'Confirm zero regressions and clean diff with no dead code.',
@@ -65,6 +80,7 @@ function buildContext(analysis, compression) {
       objective: intent,
       deliverables,
       constraints: detailedConstraints,
+      nonGoals: detailedNonGoals,
       verification: detailedVerification,
     };
   }
@@ -76,20 +92,32 @@ function buildContext(analysis, compression) {
     ...domainRules.slice(0, 2),
   ]);
 
+  const balancedNonGoals = dedupe(nonGoals).slice(0, 2);
+  const balancedVerification = dedupe([
+    ...extractedVerification,
+    ...verificationRules.slice(0, 2),
+  ]).slice(0, 3);
+
   return {
     role: persona.roleDescription,
     objective: intent,
     deliverables,
     constraints: balancedConstraints,
-    verification: verificationRules.slice(0, 2),
+    nonGoals: balancedNonGoals,
+    verification: balancedVerification,
   };
 }
 
 function formatClaude(ctx, compression) {
+  const scopeLines = [formatBullets(ctx.deliverables)];
+  if (compression !== 'compact' && ctx.nonGoals.length > 0) {
+    scopeLines.push(`\nNon-Goals:\n${formatBullets(ctx.nonGoals)}`);
+  }
+
   const parts = [
     `<role>${ctx.role}</role>`,
     `<objective>${ctx.objective}</objective>`,
-    `<requirements>\n${formatBullets(ctx.deliverables)}\n</requirements>`,
+    `<scope>\n${scopeLines.join('\n')}\n</scope>`,
   ];
 
   if (ctx.constraints.length > 0) {
@@ -107,15 +135,19 @@ function formatCodex(ctx, compression) {
   const parts = [
     `## Role\n${ctx.role}`,
     `## Objective\n${ctx.objective}`,
-    `## Scope & Deliverables\n${formatBullets(ctx.deliverables)}`,
+    `## Specification & Deliverables\n${formatBullets(ctx.deliverables)}`,
   ];
 
   if (ctx.constraints.length > 0) {
     parts.push(`## Constraints\n${formatBullets(ctx.constraints)}`);
   }
 
-  if (ctx.verification.length > 0 && (compression !== 'compact' || ctx.verification.length > 0)) {
-    parts.push(`## Verification\n${formatBullets(ctx.verification)}`);
+  if (compression !== 'compact' && ctx.nonGoals.length > 0) {
+    parts.push(`## Non-Goals\n${formatBullets(ctx.nonGoals)}`);
+  }
+
+  if (compression !== 'compact' && ctx.verification.length > 0) {
+    parts.push(`## Verification Loop\n${formatBullets(ctx.verification)}`);
   }
 
   return parts.join('\n\n');
@@ -128,8 +160,12 @@ function formatAntigravity(ctx, compression) {
     `## Deliverables\n${formatBullets(ctx.deliverables)}`,
   ];
 
-  if (ctx.constraints.length > 0) {
-    parts.push(`## Constraints\n${formatBullets(ctx.constraints)}`);
+  const guardrails = compression === 'compact'
+    ? ctx.constraints
+    : dedupe([...ctx.constraints, ...ctx.nonGoals]);
+
+  if (guardrails.length > 0) {
+    parts.push(`## Guardrails\n${formatBullets(guardrails)}`);
   }
 
   if (compression !== 'compact' && ctx.verification.length > 0) {
@@ -144,6 +180,10 @@ function formatCursor(ctx, compression) {
     `## Role\n${ctx.role}`,
     `## Task\n${ctx.objective}\n\nDeliverables:\n${formatBullets(ctx.deliverables)}`,
   ];
+
+  if (compression !== 'compact' && ctx.nonGoals.length > 0) {
+    parts.push(`## Scope & Diff Boundaries\n${formatBullets(ctx.nonGoals)}`);
+  }
 
   if (ctx.constraints.length > 0) {
     parts.push(`## Rules\n${formatBullets(ctx.constraints)}`);
@@ -177,6 +217,10 @@ function formatUniversal(ctx, compression) {
 
   if (ctx.constraints.length > 0) {
     parts.push(`**Constraints:**\n${formatBullets(ctx.constraints)}`);
+  }
+
+  if (ctx.nonGoals.length > 0) {
+    parts.push(`**Non-Goals:**\n${formatBullets(ctx.nonGoals)}`);
   }
 
   if (ctx.verification.length > 0) {

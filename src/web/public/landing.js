@@ -2,15 +2,16 @@
   'use strict';
 
   const PRESETS = {
-    messy_app: {
+    messy_feature: {
       raw:
         "Hey um basically I really need you to like build a super fast personal finance dashboard web app in React and TypeScript with Tailwind CSS, please don't use any heavy charting libraries, make sure it's accessible and dark mode first, needs a CSV bank transaction importer, spending breakdown by category, and unit tests for the parser, thanks so much!",
-      rawTokens: 71,
+      beforeScore: 34,
+      afterScore: 94,
+      risksFlagged: ['Exploration Tax', 'Missing Boundaries', 'Vague Verification'],
       targets: {
         claude: {
           persona: 'Design Engineer',
           savingsPercent: 41,
-          followupsSaved: 3,
           output: `<role>Principal Design Engineer (React, TypeScript, Tailwind CSS)</role>
 <task>Build a dark-mode-first personal finance dashboard.</task>
 <deliverables>
@@ -27,7 +28,6 @@
         codex: {
           persona: 'Design Engineer',
           savingsPercent: 44,
-          followupsSaved: 3,
           output: `Role: Principal Design Engineer
 Goal: Implement a fast, dark-mode-first personal finance dashboard.
 
@@ -44,7 +44,6 @@ Constraints:
         antigravity: {
           persona: 'Design Engineer',
           savingsPercent: 42,
-          followupsSaved: 3,
           output: `## Objective
 Build a dark-mode-first personal finance dashboard in React + TypeScript + Tailwind CSS.
 
@@ -59,7 +58,6 @@ Build a dark-mode-first personal finance dashboard in React + TypeScript + Tailw
         cursor: {
           persona: 'Design Engineer',
           savingsPercent: 45,
-          followupsSaved: 3,
           output: `# Spec: Personal Finance Dashboard
 Persona: Principal Design Engineer
 Stack: React, TypeScript, Tailwind CSS
@@ -72,15 +70,17 @@ Rules:
         },
       },
     },
-    vague_bug: {
+
+    vague_crash: {
       raw:
         "uhh so our Node.js Express API keeps randomly crashing with 500 errors when users upload big JSON payloads to /api/import, I think maybe PostgreSQL connection pool is timing out or something?? Can you please debug why it's failing, fix the memory leak / pool issue, and add an integration test so it doesn't happen again. Don't break existing auth middleware.",
-      rawTokens: 73,
+      beforeScore: 28,
+      afterScore: 93,
+      risksFlagged: ['Exploration Tax', 'Hallucination Risk', 'Context Rot Loop'],
       targets: {
         claude: {
           persona: 'Staff Debugger',
           savingsPercent: 38,
-          followupsSaved: 4,
           output: `<role>Staff Backend Debugger (Node.js, Express, PostgreSQL)</role>
 <task>Diagnose and fix intermittent 500 crashes on large JSON uploads to POST /api/import.</task>
 <deliverables>
@@ -95,7 +95,6 @@ Rules:
         codex: {
           persona: 'Staff Debugger',
           savingsPercent: 41,
-          followupsSaved: 4,
           output: `Role: Staff Backend Debugger
 Target: POST /api/import (Node.js, Express, PostgreSQL)
 
@@ -110,7 +109,6 @@ Constraint: Do not alter existing auth middleware.`,
         antigravity: {
           persona: 'Staff Debugger',
           savingsPercent: 39,
-          followupsSaved: 4,
           output: `## Investigation Goal
 Resolve intermittent 500 crashes on large JSON uploads to \`/api/import\`.
 
@@ -121,169 +119,282 @@ Resolve intermittent 500 crashes on large JSON uploads to \`/api/import\`.
         },
         cursor: {
           persona: 'Staff Debugger',
-          savingsPercent: 43,
-          followupsSaved: 4,
-          output: `# Fix: /api/import 500 Crash (Node.js + Express + PostgreSQL)
-Persona: Staff Debugger
+          savingsPercent: 42,
+          output: `# Debug Spec: POST /api/import 500 Crashes
+Persona: Staff Backend Debugger
+Stack: Node.js, Express, PostgreSQL
 
 Steps:
-- Trace PG pool exhaustion & memory retention on large JSON payloads
-- Patch leak and ensure deterministic connection release
-- Add integration test for large /api/import uploads
-- Keep existing auth middleware untouched`,
+- Profile memory/stream pressure and PG pool release paths on large JSON uploads
+- Apply minimal diff fixing the leak / pool exhaustion
+- Add regression integration test
+- Do not modify existing auth middleware`,
         },
       },
     },
-    brand_copy: {
+
+    creative_launch: {
       raw:
-        "okay so we're launching a new privacy-first local AI note-taking app called VaultNote and we kinda need like a punchy landing page hero headline, 3 value prop bullets, and a short Product Hunt launch blurb. Keep the tone sharp and developer-friendly, no cheesy buzzwords like revolutionary or game-changing please!",
-      rawTokens: 64,
+        "hey! we're launching our new developer CLI tool next Tuesday and I need a killer product launch announcement post plus a short README quickstart section, make it sound crisp and technical not salesy, highlight zero dependencies and sub-10ms startup, target senior backend engineers.",
+      beforeScore: 41,
+      afterScore: 95,
+      risksFlagged: ['Missing Boundaries', 'Tone Drift Risk'],
       targets: {
         claude: {
-          persona: 'Creative Director',
-          savingsPercent: 36,
-          followupsSaved: 2,
-          output: `<role>Principal Product Copywriter & Creative Director</role>
-<task>Write launch copy for VaultNote, a privacy-first local AI note-taking app.</task>
+          persona: 'Product Architect',
+          savingsPercent: 43,
+          output: `<role>Technical Product Architect</role>
+<task>Write a developer CLI launch announcement and README quickstart for senior backend engineers.</task>
 <deliverables>
-  - Hero headline (concise, developer-focused)
-  - 3 crisp value-proposition bullets
-  - Short Product Hunt launch blurb
+  - Launch post (crisp, technical, zero marketing fluff)
+  - Concise README quickstart section
 </deliverables>
 <constraints>
-  - Tone: sharp, technical, understated
-  - Ban hype buzzwords ("revolutionary", "game-changing", etc.)
+  - Highlight zero dependencies and sub-10ms startup
+  - Tone: engineering-first, verifiable, non-promotional
 </constraints>`,
         },
         codex: {
-          persona: 'Creative Director',
-          savingsPercent: 39,
-          followupsSaved: 2,
-          output: `Role: Creative Director
-Product: VaultNote (privacy-first, local AI note-taking app)
+          persona: 'Product Architect',
+          savingsPercent: 46,
+          output: `Role: Technical Product Architect
+Audience: Senior Backend Engineers
 
 Deliverables:
-1. Hero headline
-2. 3 value-proposition bullets
-3. Short Product Hunt launch blurb
+1. Launch announcement post (technical, concise, non-promotional)
+2. README quickstart section
 
-Tone: Sharp, developer-friendly. Zero hype or buzzwords ("revolutionary", "game-changing").`,
+Key Facts:
+- Zero external dependencies
+- Sub-10ms cold startup`,
         },
         antigravity: {
-          persona: 'Creative Director',
-          savingsPercent: 37,
-          followupsSaved: 2,
-          output: `## Creative Brief: VaultNote Launch
-Produce developer-grade launch copy for VaultNote (local, privacy-first AI notes).
+          persona: 'Product Architect',
+          savingsPercent: 44,
+          output: `## Objective
+Draft a launch announcement and README quickstart for a developer CLI targeting senior backend engineers.
 
-## Deliverables
-- Punchy hero headline
-- 3 concise value-prop bullets
-- Product Hunt launch blurb
-
-## Voice Guardrails
-- Sharp, technical, direct; zero clichés or hype buzzwords`,
+## Requirements
+- Emphasize zero dependencies and <10ms startup
+- Keep tone technical, direct, and free of marketing hype`,
         },
         cursor: {
-          persona: 'Creative Director',
-          savingsPercent: 40,
-          followupsSaved: 2,
-          output: `# Copy Brief: VaultNote Launch
-Persona: Creative Director
+          persona: 'Product Architect',
+          savingsPercent: 45,
+          output: `# Spec: CLI Launch Docs
+Persona: Technical Product Architect
+Audience: Senior Backend Engineers
 
-Outputs:
-- Hero headline + 3 value-prop bullets + Product Hunt blurb
-- Audience: developers; privacy-first local AI notes
-- Exclude buzzwords ("revolutionary", "game-changing")`,
+Rules:
+- Zero hype; lead with architecture and benchmarks (<10ms startup, 0 dependencies)
+- Output: 1) Launch announcement post, 2) README quickstart`,
         },
       },
     },
   };
 
-  const els = {
-    tabs: Array.from(document.querySelectorAll('.dialect-tab')),
-    presets: Array.from(document.querySelectorAll('.preset-pill')),
-    tryLiveBtn: document.getElementById('try-live-btn'),
-    tryLiveLabel: document.getElementById('try-live-label'),
-    rawTokens: document.getElementById('demo-raw-tokens'),
-    rawText: document.getElementById('demo-raw-text'),
-    personaBadge: document.getElementById('demo-persona-badge'),
-    savingsBadge: document.getElementById('demo-savings-badge'),
-    followupsBadge: document.getElementById('demo-followups-badge'),
-    optimizedText: document.getElementById('demo-optimized-text'),
-    demoStatus: document.getElementById('demo-status'),
-    copyInstallBtn: document.getElementById('copy-install-btn'),
-    copyInstallLabel: document.getElementById('copy-install-label'),
-    installCommandText: document.getElementById('install-command-text'),
-    revealNodes: Array.from(document.querySelectorAll('.reveal')),
+  const INSTALL_COMMANDS = {
+    universal: 'git clone https://github.com/promptforge/promptforge.git && cd promptforge && npm start',
+    claude: 'claude mcp add promptforge -- node /path/to/promptforge/src/mcp/server.mjs',
+    codex: 'codex mcp add promptforge -- node /path/to/promptforge/src/mcp/server.mjs',
+    antigravity: 'node /path/to/promptforge/src/cli/index.mjs --target antigravity --compile',
+    cursor: 'node /path/to/promptforge/src/mcp/server.mjs --target cursor',
   };
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const state = {
+    preset: 'messy_feature',
     target: 'claude',
-    preset: 'messy_app',
-    copyTimer: null,
+    installTarget: 'universal',
+    customEdited: false,
+    currentBeforeScore: 34,
+    currentAfterScore: 94,
+    isCompiling: false,
   };
 
-  function formatSavings(pct) {
-    const num = Number(pct);
-    if (!Number.isFinite(num)) return '—';
-    if (num >= 0) return `${num}% fewer tokens`;
-    return `+${Math.abs(num)}% spec detail`;
+  const elements = {
+    rawPromptInput: document.getElementById('rawPromptInput'),
+    rawTokenCount: document.getElementById('rawTokenCount'),
+    compileBtn: document.getElementById('compileBtn'),
+    compilerStatus: document.getElementById('compilerStatus'),
+    compilerStatusText: document.getElementById('compilerStatusText'),
+    agentTabs: document.getElementById('agentTabs'),
+    agentTabPill: document.getElementById('agentTabPill'),
+    beforeScore: document.getElementById('beforeScore'),
+    afterScore: document.getElementById('afterScore'),
+    savingsPercent: document.getElementById('savingsPercent'),
+    savingsBarFill: document.getElementById('savingsBarFill'),
+    personaBadge: document.getElementById('personaBadge'),
+    riskChips: document.getElementById('riskChips'),
+    outputStage: document.getElementById('outputStage'),
+    compiledOutput: document.getElementById('compiledOutput'),
+    copyOutputBtn: document.getElementById('copyOutputBtn'),
+    copyOutputLabel: document.getElementById('copyOutputLabel'),
+    installTabs: document.getElementById('installTabs'),
+    installTabPill: document.getElementById('installTabPill'),
+    installCommandText: document.getElementById('installCommandText'),
+    copyInstallBtn: document.getElementById('copyInstallBtn'),
+    copyInstallLabel: document.getElementById('copyInstallLabel'),
+    bentoGrid: document.getElementById('bentoGrid'),
+  };
+
+  function estimateTokensClient(text) {
+    const trimmed = String(text || '').trim();
+    if (!trimmed) return 0;
+    return Math.max(1, Math.ceil(trimmed.length / 4));
   }
 
-  function setStatus(message, isLive = false) {
-    if (!els.demoStatus) return;
-    els.demoStatus.textContent = message;
-    els.demoStatus.classList.toggle('is-live', isLive);
+  function setStatus(message, isLive) {
+    if (!elements.compilerStatus || !elements.compilerStatusText) return;
+    elements.compilerStatusText.textContent = message;
+    elements.compilerStatus.classList.toggle('is-live', Boolean(isLive));
   }
 
-  function renderPrecomputed() {
-    const presetData = PRESETS[state.preset] || PRESETS.messy_app;
-    const compiled = presetData.targets[state.target] || presetData.targets.claude;
-
-    els.rawText.textContent = presetData.raw;
-    els.rawTokens.textContent = `~${presetData.rawTokens} tokens`;
-    els.personaBadge.textContent = compiled.persona;
-    els.savingsBadge.textContent = formatSavings(compiled.savingsPercent);
-    els.followupsBadge.textContent = `~${compiled.followupsSaved} follow-ups saved`;
-    els.optimizedText.textContent = compiled.output;
-
-    setStatus('Showing precomputed compilation · Click Try Live to run on local /api/optimize', false);
-  }
-
-  function selectTarget(target) {
-    state.target = target;
-    for (const tab of els.tabs) {
-      const active = tab.dataset.target === target;
-      tab.classList.toggle('is-active', active);
-      tab.setAttribute('aria-selected', String(active));
-      tab.setAttribute('tabindex', active ? '0' : '-1');
+  function animateNumber(el, fromValue, toValue, durationMs) {
+    if (!el) return;
+    if (prefersReducedMotion || fromValue === toValue) {
+      el.textContent = String(toValue);
+      return;
     }
-    renderPrecomputed();
-  }
 
-  function selectPreset(preset) {
-    state.preset = preset;
-    for (const btn of els.presets) {
-      const active = btn.dataset.preset === preset;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
+    const startTime = performance.now();
+    function step(now) {
+      const progress = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(fromValue + (toValue - fromValue) * eased);
+      el.textContent = String(current);
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      }
     }
-    renderPrecomputed();
+    requestAnimationFrame(step);
   }
 
-  async function runTryLive() {
-    const presetData = PRESETS[state.preset] || PRESETS.messy_app;
-    els.tryLiveBtn.disabled = true;
-    els.tryLiveLabel.textContent = 'Running...';
-    setStatus('Calling local POST /api/optimize...', false);
+  function renderRiskChips(risks) {
+    if (!elements.riskChips) return;
+    const list = Array.isArray(risks) && risks.length > 0 ? risks : ['Low Risk · Scoped Spec'];
+    const isClear = list.length === 1 && list[0].startsWith('Low Risk');
+
+    const nodes = list.map((risk) => {
+      const chip = document.createElement('span');
+      chip.className = isClear ? 'risk-chip is-clear' : 'risk-chip';
+      chip.textContent = String(risk);
+      return chip;
+    });
+
+    elements.riskChips.replaceChildren(...nodes);
+  }
+
+  function triggerOutputTransition() {
+    if (!elements.outputStage || prefersReducedMotion) return;
+    elements.outputStage.classList.remove('is-updating');
+    void elements.outputStage.offsetWidth;
+    elements.outputStage.classList.add('is-updating');
+  }
+
+  function deriveDiagnosticsFromResponse(data, rawPrompt) {
+    if (data && data.diagnostic && Array.isArray(data.diagnostic.risksFlagged)) {
+      return {
+        beforeScore: Number(data.diagnostic.beforeScore) || 38,
+        afterScore: Number(data.diagnostic.afterScore) || 92,
+        risksFlagged: data.diagnostic.risksFlagged,
+      };
+    }
+
+    const extracted = (data && data.extracted) || {};
+    const noiseCount = Array.isArray(extracted.noiseRemoved) ? extracted.noiseRemoved.length : 0;
+    const deliverablesCount = Array.isArray(extracted.deliverables) ? extracted.deliverables.length : 0;
+    const constraintsCount = Array.isArray(extracted.constraints) ? extracted.constraints.length : 0;
+    const techCount = Array.isArray(extracted.techStack) ? extracted.techStack.length : 0;
+
+    const risks = [];
+    if (techCount === 0) risks.push('Exploration Tax');
+    if (constraintsCount === 0) risks.push('Missing Boundaries');
+    if (deliverablesCount < 2) risks.push('Vague Verification');
+    if (noiseCount >= 2 || rawPrompt.length > 180) risks.push('Context Bloat');
+    if (risks.length === 0) risks.push('Hallucination Risk');
+
+    const beforeScore = Math.max(24, Math.min(62, 54 - noiseCount * 6 - (constraintsCount === 0 ? 10 : 0)));
+    const afterScore = Math.min(97, 86 + Math.min(6, deliverablesCount * 2) + Math.min(5, constraintsCount * 2));
+
+    return {
+      beforeScore,
+      afterScore,
+      risksFlagged: risks.slice(0, 3),
+    };
+  }
+
+  function applyCompilationView({ output, persona, savingsPercent, beforeScore, afterScore, risksFlagged }) {
+    const clampedSavings = Math.max(0, Math.min(95, Math.round(Number(savingsPercent) || 0)));
+
+    triggerOutputTransition();
+    elements.compiledOutput.textContent = output;
+    elements.personaBadge.textContent = persona;
+    elements.savingsPercent.textContent = `${clampedSavings}%`;
+    elements.savingsBarFill.style.width = `${Math.max(8, clampedSavings)}%`;
+
+    animateNumber(elements.beforeScore, state.currentBeforeScore, beforeScore, 340);
+    animateNumber(elements.afterScore, state.currentAfterScore, afterScore, 420);
+    state.currentBeforeScore = beforeScore;
+    state.currentAfterScore = afterScore;
+
+    renderRiskChips(risksFlagged);
+  }
+
+  function renderPresetFallback() {
+    const presetData = PRESETS[state.preset] || PRESETS.messy_feature;
+    const targetData = presetData.targets[state.target] || presetData.targets.claude;
+
+    if (!state.customEdited) {
+      elements.rawPromptInput.value = presetData.raw;
+    }
+
+    const rawText = elements.rawPromptInput.value;
+    elements.rawTokenCount.textContent = `${estimateTokensClient(rawText)} tokens`;
+
+    applyCompilationView({
+      output: targetData.output,
+      persona: targetData.persona,
+      savingsPercent: targetData.savingsPercent,
+      beforeScore: presetData.beforeScore,
+      afterScore: presetData.afterScore,
+      risksFlagged: presetData.risksFlagged,
+    });
+  }
+
+  function buildLocalFallbackSpec(rawPrompt, target) {
+    const cleaned = rawPrompt.trim().replace(/\s+/g, ' ');
+    if (target === 'claude') {
+      return `<role>Staff Software Engineer</role>\n<task>${cleaned}</task>\n<constraints>\n  - Keep changes minimal and verifiable\n  - Add regression tests for modified behavior\n</constraints>`;
+    }
+    if (target === 'codex') {
+      return `Role: Staff Software Engineer\nGoal: ${cleaned}\n\nConstraints:\n- Minimal, deterministic diff\n- Include verification tests`;
+    }
+    if (target === 'antigravity') {
+      return `## Objective\n${cleaned}\n\n## Verification\n- Confirm edge cases and run automated checks`;
+    }
+    return `# Spec\nPersona: Staff Software Engineer\nTask: ${cleaned}\n\nRules:\n- Minimal diff, zero unrelated edits\n- Verify with tests`;
+  }
+
+  async function runLiveCompile() {
+    if (state.isCompiling) return;
+    const rawPrompt = elements.rawPromptInput.value.trim();
+    if (!rawPrompt) {
+      elements.rawPromptInput.focus();
+      return;
+    }
+
+    state.isCompiling = true;
+    elements.compileBtn.disabled = true;
+    setStatus('Compiling via local POST /api/optimize...', false);
 
     try {
       const response = await fetch('/api/optimize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: presetData.raw,
+          prompt: rawPrompt,
           target: state.target,
           compression: 'balanced',
         }),
@@ -294,66 +405,156 @@ Outputs:
       }
 
       const data = await response.json();
-      const metrics = data.metrics || {};
+      const diag = deriveDiagnosticsFromResponse(data, rawPrompt);
+      const rawTokens = data?.metrics?.rawTokens ?? estimateTokensClient(rawPrompt);
+      const savingsPercent = data?.metrics?.savingsPercent ?? 38;
+      const personaTitle = data?.persona?.title || 'Staff Engineer';
 
-      els.rawTokens.textContent =
-        metrics.rawTokens != null ? `~${metrics.rawTokens} tokens` : `~${presetData.rawTokens} tokens`;
-      els.personaBadge.textContent = data.persona?.title || 'Expert';
-      els.savingsBadge.textContent = formatSavings(metrics.savingsPercent ?? 0);
-      els.followupsBadge.textContent =
-        metrics.estimatedFollowupsSaved != null
-          ? `~${metrics.estimatedFollowupsSaved} follow-ups saved`
-          : '~2 follow-ups saved';
-      els.optimizedText.textContent = data.optimizedPrompt || '';
+      elements.rawTokenCount.textContent = `${rawTokens} tokens`;
 
-      setStatus(`Live response from local /api/optimize (${data.target || state.target})`, true);
-    } catch {
-      renderPrecomputed();
-      setStatus('Local /api/optimize unavailable — displaying precomputed fallback', false);
-    } finally {
-      els.tryLiveBtn.disabled = false;
-      els.tryLiveLabel.textContent = 'Try Live';
-    }
-  }
+      applyCompilationView({
+        output: data.optimizedPrompt || buildLocalFallbackSpec(rawPrompt, state.target),
+        persona: personaTitle,
+        savingsPercent,
+        beforeScore: diag.beforeScore,
+        afterScore: diag.afterScore,
+        risksFlagged: diag.risksFlagged,
+      });
 
-  async function copyInstallCommand() {
-    const commandText = els.installCommandText?.textContent?.trim();
-    if (!commandText) return;
-
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(commandText);
+      setStatus(`Live · /api/optimize (${data.target || state.target})`, true);
+    } catch (_err) {
+      if (!state.customEdited && PRESETS[state.preset]) {
+        renderPresetFallback();
       } else {
-        const helper = document.createElement('textarea');
-        helper.value = commandText;
-        helper.setAttribute('readonly', '');
-        helper.style.position = 'fixed';
-        helper.style.opacity = '0';
-        document.body.appendChild(helper);
-        helper.select();
-        document.execCommand('copy');
-        helper.remove();
+        const rawTokens = estimateTokensClient(rawPrompt);
+        elements.rawTokenCount.textContent = `${rawTokens} tokens`;
+        applyCompilationView({
+          output: buildLocalFallbackSpec(rawPrompt, state.target),
+          persona: 'Staff Engineer',
+          savingsPercent: 39,
+          beforeScore: 36,
+          afterScore: 91,
+          risksFlagged: ['Exploration Tax', 'Missing Boundaries'],
+        });
       }
-
-      els.copyInstallLabel.textContent = 'Copied';
-      els.copyInstallBtn.classList.add('is-copied');
-
-      if (state.copyTimer) clearTimeout(state.copyTimer);
-      state.copyTimer = setTimeout(() => {
-        els.copyInstallLabel.textContent = 'Copy';
-        els.copyInstallBtn.classList.remove('is-copied');
-      }, 1800);
-    } catch {
-      els.copyInstallLabel.textContent = 'Select text';
+      setStatus('Offline fallback · Deterministic preview active', false);
+    } finally {
+      state.isCompiling = false;
+      elements.compileBtn.disabled = false;
     }
   }
 
-  function initRevealObserver() {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-      for (const node of els.revealNodes) {
-        node.classList.add('is-visible');
+  /* Sliding Segmented Control Helper */
+  function initSegmentedControl(container, pillEl, onSelect) {
+    if (!container || !pillEl) return () => {};
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+
+    function positionPill(activeTab) {
+      if (!activeTab) return;
+      const left = activeTab.offsetLeft;
+      const width = activeTab.offsetWidth;
+      pillEl.style.width = `${width}px`;
+      pillEl.style.transform = `translateX(${left}px)`;
+    }
+
+    function activateTab(tab, triggerCallback = true) {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.classList.toggle('is-active', selected);
+        t.setAttribute('aria-selected', selected ? 'true' : 'false');
+        t.setAttribute('tabindex', selected ? '0' : '-1');
+      });
+      positionPill(tab);
+      if (triggerCallback) {
+        onSelect(tab);
       }
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateTab(tab, true));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const delta = event.key === 'ArrowRight' ? 1 : -1;
+        const nextIndex = (index + delta + tabs.length) % tabs.length;
+        const nextTab = tabs[nextIndex];
+        nextTab.focus();
+        activateTab(nextTab, true);
+      });
+    });
+
+    const initial = tabs.find((t) => t.classList.contains('is-active')) || tabs[0];
+    activateTab(initial, false);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => {
+        const current = tabs.find((t) => t.classList.contains('is-active')) || tabs[0];
+        positionPill(current);
+      });
+      ro.observe(container);
+    } else {
+      window.addEventListener('resize', () => {
+        const current = tabs.find((t) => t.classList.contains('is-active')) || tabs[0];
+        positionPill(current);
+      });
+    }
+
+    return () => {
+      const current = tabs.find((t) => t.classList.contains('is-active')) || tabs[0];
+      positionPill(current);
+    };
+  }
+
+  /* Copy Helper */
+  async function copyText(text, buttonEl, labelEl) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_err) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.setAttribute('readonly', '');
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+    }
+
+    const original = labelEl.textContent;
+    labelEl.textContent = 'Copied';
+    buttonEl.classList.add('is-copied');
+    window.setTimeout(() => {
+      labelEl.textContent = original;
+      buttonEl.classList.remove('is-copied');
+    }, 1500);
+  }
+
+  /* Mouse-Tracking Spotlight on Bento Grid */
+  function initSpotlightGrid() {
+    if (!elements.bentoGrid || prefersReducedMotion) return;
+    const cards = Array.from(elements.bentoGrid.querySelectorAll('.spotlight-card'));
+    if (cards.length === 0) return;
+
+    elements.bentoGrid.addEventListener('pointermove', (event) => {
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
+      }
+    });
+  }
+
+  /* Scroll-Reveal Choreography */
+  function initScrollReveal() {
+    const revealEls = Array.from(document.querySelectorAll('.reveal'));
+    if (revealEls.length === 0) return;
+
+    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
       return;
     }
 
@@ -366,50 +567,83 @@ Outputs:
           }
         }
       },
-      { threshold: 0.12, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -36px 0px' }
     );
 
-    for (const node of els.revealNodes) {
-      observer.observe(node);
-    }
+    revealEls.forEach((el) => observer.observe(el));
   }
 
-  function initEvents() {
-    els.tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => {
-        if (tab.dataset.target) selectTarget(tab.dataset.target);
-      });
+  /* Wire Preset Chips */
+  function initPresets() {
+    const chips = Array.from(document.querySelectorAll('.preset-chip'));
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const presetKey = chip.dataset.preset;
+        if (!presetKey || !PRESETS[presetKey]) return;
+        state.preset = presetKey;
+        state.customEdited = false;
 
-      tab.addEventListener('keydown', (event) => {
-        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-        event.preventDefault();
-        const delta = event.key === 'ArrowRight' ? 1 : -1;
-        const nextIndex = (index + delta + els.tabs.length) % els.tabs.length;
-        const nextTab = els.tabs[nextIndex];
-        if (nextTab?.dataset.target) {
-          selectTarget(nextTab.dataset.target);
-          nextTab.focus();
-        }
+        chips.forEach((c) => c.classList.toggle('is-active', c === chip));
+        renderPresetFallback();
+        setStatus('Preset loaded · Click Compile Prompt for live API', false);
       });
     });
-
-    for (const btn of els.presets) {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.preset) selectPreset(btn.dataset.preset);
-      });
-    }
-
-    if (els.tryLiveBtn) {
-      els.tryLiveBtn.addEventListener('click', runTryLive);
-    }
-
-    if (els.copyInstallBtn) {
-      els.copyInstallBtn.addEventListener('click', copyInstallCommand);
-    }
   }
 
-  selectTarget(state.target);
-  selectPreset(state.preset);
-  initEvents();
-  initRevealObserver();
+  function init() {
+    initPresets();
+
+    initSegmentedControl(elements.agentTabs, elements.agentTabPill, (tab) => {
+      const target = tab.dataset.target;
+      if (!target) return;
+      state.target = target;
+      if (elements.outputStage && tab.id) {
+        elements.outputStage.setAttribute('aria-labelledby', tab.id);
+      }
+      if (state.customEdited) {
+        runLiveCompile();
+      } else {
+        renderPresetFallback();
+      }
+    });
+
+    initSegmentedControl(elements.installTabs, elements.installTabPill, (tab) => {
+      const installKey = tab.dataset.install || 'universal';
+      state.installTarget = installKey;
+      elements.installCommandText.textContent =
+        INSTALL_COMMANDS[installKey] || INSTALL_COMMANDS.universal;
+    });
+
+    elements.installCommandText.textContent = INSTALL_COMMANDS.universal;
+
+    elements.rawPromptInput.addEventListener('input', () => {
+      state.customEdited = true;
+      const tokens = estimateTokensClient(elements.rawPromptInput.value);
+      elements.rawTokenCount.textContent = `${tokens} tokens`;
+    });
+
+    elements.compileBtn.addEventListener('click', runLiveCompile);
+
+    elements.copyOutputBtn.addEventListener('click', () => {
+      copyText(elements.compiledOutput.textContent, elements.copyOutputBtn, elements.copyOutputLabel);
+    });
+
+    elements.copyInstallBtn.addEventListener('click', () => {
+      copyText(
+        elements.installCommandText.textContent,
+        elements.copyInstallBtn,
+        elements.copyInstallLabel
+      );
+    });
+
+    renderPresetFallback();
+    initSpotlightGrid();
+    initScrollReveal();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
