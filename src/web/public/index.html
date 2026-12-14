@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>PromptForge Studio — Token-Efficient Expert Prompt Optimizer</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="studio-header">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title-row">
+              <h1>PromptForge Studio</h1>
+              <span class="version-pill">Local</span>
+            </div>
+            <p class="tagline">Turn messy thoughts into token-efficient expert prompts</p>
+          </div>
+        </div>
+
+        <nav class="agent-strip" aria-label="Quick target agent selector">
+          <a href="/" class="btn btn-ghost" style="text-decoration: none; height: 28px; padding: 0 11px; font-size: 0.78rem; border-radius: 999px;">← Overview</a>
+          <button type="button" class="agent-badge" data-target="claude">Claude Code</button>
+          <button type="button" class="agent-badge" data-target="codex">Codex</button>
+          <button type="button" class="agent-badge" data-target="antigravity">Antigravity</button>
+          <button type="button" class="agent-badge" data-target="cursor">Cursor</button>
+        </nav>
+      </header>
+
+      <main class="studio-main">
+        <section class="controls-bar" aria-label="Optimization controls">
+          <div class="controls-grid">
+            <div class="control-field">
+              <label for="target-select">Target Agent</label>
+              <select id="target-select" name="target">
+                <option value="universal">Universal</option>
+                <option value="claude">Claude Code</option>
+                <option value="codex">Codex</option>
+                <option value="antigravity">Antigravity</option>
+                <option value="cursor">Cursor</option>
+              </select>
+            </div>
+
+            <div class="control-field">
+              <label for="persona-select">Expert Persona</label>
+              <select id="persona-select" name="persona">
+                <option value="">Auto-Detect</option>
+              </select>
+            </div>
+
+            <div class="control-field">
+              <label for="compression-select">Compression</label>
+              <select id="compression-select" name="compression">
+                <option value="compact">Compact (Max Savings)</option>
+                <option value="balanced" selected>Balanced</option>
+                <option value="detailed">Detailed Spec</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="presets-group" role="group" aria-label="Sample messy prompt presets">
+            <span class="presets-label">Try sample:</span>
+            <button type="button" class="preset-btn" data-preset="messy_app">Messy App Request</button>
+            <button type="button" class="preset-btn" data-preset="vague_bug">Vague Bug Report</button>
+            <button type="button" class="preset-btn" data-preset="brand_copy">Creative Brand Copy</button>
+          </div>
+        </section>
+
+        <section class="workspace-grid" aria-label="Prompt optimization workspace">
+          <section class="pane pane-input" aria-labelledby="raw-prompt-label">
+            <div class="pane-header">
+              <label id="raw-prompt-label" for="raw-prompt" class="pane-title">
+                Raw Thought / Gibberish Prompt
+              </label>
+              <span id="raw-token-estimate" class="token-pill" aria-live="off">~0 tokens</span>
+            </div>
+
+            <textarea
+              id="raw-prompt"
+              class="raw-textarea"
+              rows="12"
+              spellcheck="true"
+              placeholder="Paste your rambling idea, half-baked bug report, or voice-memo dump here...&#10;&#10;Example: Hey um basically I really need you to like build a super fast dashboard in React or Next.js with dark mode, please don't use heavy libraries, make sure it's accessible and stuff..."
+            ></textarea>
+
+            <div class="pane-actions">
+              <div class="action-buttons">
+                <button type="button" id="optimize-btn" class="btn btn-primary">
+                  <span>Optimize Prompt</span>
+                  <kbd class="shortcut-kbd" aria-hidden="true">⌘/Ctrl + ↵</kbd>
+                </button>
+                <button type="button" id="clear-btn" class="btn btn-ghost">Clear</button>
+              </div>
+              <p id="status-live" class="status-live" role="status" aria-live="polite"></p>
+            </div>
+          </section>
+
+          <section class="pane pane-output" aria-labelledby="optimized-output-label">
+            <div class="pane-header">
+              <div class="output-title-group">
+                <h2 id="optimized-output-label" class="pane-title">Optimized Expert Prompt</h2>
+                <span id="detected-persona" class="persona-badge" hidden>Auto-Detect</span>
+              </div>
+              <button type="button" id="copy-btn" class="btn btn-secondary" disabled>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copy-btn-label">Copy</span>
+              </button>
+            </div>
+
+            <div class="metrics-banner" role="region" aria-label="Token savings metrics">
+              <div class="metric-card">
+                <span class="metric-label">Raw Tokens</span>
+                <strong id="metric-raw" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Optimized Tokens</span>
+                <strong id="metric-optimized" class="metric-value">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Saved %</span>
+                <strong id="metric-saved" class="metric-value metric-accent">—</strong>
+              </div>
+              <div class="metric-card">
+                <span class="metric-label">Follow-ups Avoided</span>
+                <strong id="metric-followups" class="metric-value">—</strong>
+              </div>
+            </div>
+
+            <div class="output-well">
+              <pre class="output-pre"><code id="optimized-output" class="output-code is-empty">Your token-efficient, expert-framed prompt will appear here.</code></pre>
+            </div>
+          </section>
+        </section>
+
+        <section class="audit-panel" aria-labelledby="audit-heading">
+          <div class="audit-header">
+            <h2 id="audit-heading" class="pane-title">Extraction &amp; Noise Audit</h2>
+            <span class="audit-subtitle">Exact signal extracted and filler stripped from your raw input</span>
+          </div>
+
+          <div class="audit-grid">
+            <div class="audit-card audit-card-wide">
+              <h3 class="audit-label">Intent</h3>
+              <p id="audit-intent" class="audit-intent is-empty">Waiting for prompt optimization...</p>
+            </div>
+
+            <div class="audit-card">
+              <h3 class="audit-label">Deliverables</h3>
+              <div id="audit-deliverables" class="chip-list">
+                <span class="chip chip-muted">None extracted yet</span>
+              </div>
+            </div>
+
+            <div class="audit-card">
+              <h3 class="audit-label">Constraints</h3>
+              <div id="audit-constraints" class="chip-list">
+                <span class="chip chip-muted">None extracted yet</span>
+              </div>
+            </div>
+
+            <div class="audit-card">
+              <h3 class="audit-label">Tech Stack</h3>
+              <div id="audit-tech" class="chip-list">
+                <span class="chip chip-muted">None detected</span>
+              </div>
+            </div>
+
+            <div class="audit-card">
+              <h3 class="audit-label">Noise / Filler Stripped</h3>
+              <div id="audit-noise" class="chip-list">
+                <span class="chip chip-muted">None stripped yet</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

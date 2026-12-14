@@ -1,0 +1,19 @@
+---
+description: PromptForge rule for optimizing messy, ambiguous, or bloated prompts before execution in Cursor.
+globs:
+alwaysApply: false
+---
+
+# PromptForge — Token-Saving Prompt Optimizer
+
+When a prompt is ambiguous, rambling, or overly verbose—or when the user asks to optimize a prompt—run it through PromptForge before starting broad file edits:
+
+1. **Via MCP (preferred)**: Call the `promptforge` MCP tool `optimize_prompt` with:
+   - `prompt`: the raw prompt text
+   - `target`: `"cursor"`
+   - `compression`: `"balanced"` (or `"compact"`)
+2. **Via CLI (fallback)**:
+   ```bash
+   promptforge optimize --target cursor "<raw prompt>"
+   ```
+3. **Execute cleanly**: Follow the returned `optimizedPrompt` and constraints directly without echoing the raw prompt or adding filler.

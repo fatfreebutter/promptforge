@@ -1,0 +1,28 @@
+{
+  "name": "promptforge",
+  "version": "1.0.0",
+  "description": "Universal token-saving prompt optimizer for Claude Code, Codex, Antigravity, and Cursor.",
+  "type": "module",
+  "main": "./src/core/index.mjs",
+  "bin": {
+    "promptforge": "./bin/promptforge.mjs"
+  },
+  "scripts": {
+    "start": "node ./bin/promptforge.mjs serve",
+    "mcp": "node ./src/mcp/server.mjs",
+    "test": "node --test ./tests/*.test.mjs"
+  },
+  "keywords": [
+    "prompt-engineering",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor",
+    "mcp",
+    "token-optimization"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

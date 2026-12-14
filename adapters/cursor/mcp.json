@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "promptforge": {
+      "command": "node",
+      "args": [
+        "/ABSOLUTE/PATH/TO/promptforge/src/mcp/server.mjs"
+      ]
+    }
+  }
+}
