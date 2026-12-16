@@ -15,6 +15,7 @@ const STATIC_ROUTES = new Map([
   ['/landing', { file: 'landing.html', contentType: 'text/html; charset=utf-8' }],
   ['/landing.html', { file: 'landing.html', contentType: 'text/html; charset=utf-8' }],
   ['/studio', { file: 'index.html', contentType: 'text/html; charset=utf-8' }],
+  ['/studio.html', { file: 'index.html', contentType: 'text/html; charset=utf-8' }],
   ['/index.html', { file: 'index.html', contentType: 'text/html; charset=utf-8' }],
   ['/landing.css', { file: 'landing.css', contentType: 'text/css; charset=utf-8' }],
   ['/landing.js', { file: 'landing.js', contentType: 'application/javascript; charset=utf-8' }],
