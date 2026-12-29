@@ -307,6 +307,10 @@ export function startMcpServer() {
     crlfDelay: Infinity,
   });
 
+  // Serialize request handling so EOF cannot interrupt pending async responses.
+  // Never call process.exit() at EOF: stdout pipes (notably macOS) can still
+  // have buffered JSON that must drain naturally after the last write.
+  let pending = Promise.resolve();
   rl.on("line", (line) => {
     const trimmed = line.trim();
     if (!trimmed) return;
@@ -319,7 +323,7 @@ export function startMcpServer() {
       return;
     }
 
-    handleRequest(parsed).catch((err) => {
+    pending = pending.then(() => handleRequest(parsed)).catch((err) => {
       sendError(
         parsed?.id ?? null,
         -32603,
@@ -330,7 +334,9 @@ export function startMcpServer() {
   });
 
   rl.on("close", () => {
-    process.exit(0);
+    // Let pending request work and buffered stdout complete; Node exits when
+    // its event loop is clear, without truncating large JSON-RPC messages.
+    pending.catch(() => { process.exitCode = 1; });
   });
 
   return rl;

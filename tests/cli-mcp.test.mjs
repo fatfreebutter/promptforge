@@ -59,6 +59,10 @@ describe('PromptForge CLI & MCP Server', () => {
       stdio: ['pipe', 'pipe', 'pipe'],
     });
 
+    const closePromise = new Promise((resolve, reject) => {
+      child.once('close', resolve);
+      child.once('error', reject);
+    });
     const responses = [];
     let buffer = '';
     let stderr = '';
@@ -151,9 +155,7 @@ describe('PromptForge CLI & MCP Server', () => {
 
     await allReceived;
 
-    const exitCode = await new Promise((resolve) => {
-      child.on('close', resolve);
-    });
+    const exitCode = await closePromise;
     assert.equal(exitCode, 0, `MCP server exited with ${exitCode}. Stderr: ${stderr}`);
 
     const byId = new Map(responses.map((r) => [r.id, r]));
