@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
-    <title>PromptForge Studio — Token-Efficient Expert Prompt Optimizer</title>
+    <title>PromptForge Studio — Local-first AI coding toolkit</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -19,9 +19,9 @@
           <div>
             <div class="brand-title-row">
               <h1>PromptForge Studio</h1>
-              <span class="version-pill">Local</span>
+              <span class="version-pill">2.0 preview · Local</span>
             </div>
-            <p class="tagline">Turn messy thoughts into token-efficient expert prompts</p>
+            <p class="tagline">Optimize, inspect, hand off and benchmark AI coding tasks.</p>
           </div>
         </div>
 
@@ -35,7 +35,14 @@
       </header>
 
       <main class="studio-main">
-        <section class="controls-bar" aria-label="Optimization controls">
+        <nav class="module-nav" aria-label="Studio tools">
+          <a href="#optimize"><strong>01 · Optimize</strong><span>Compile a task</span></a>
+          <a href="#guard"><strong>02 · Guard</strong><span>Inspect intent drift</span></a>
+          <a href="#relay"><strong>03 · Relay</strong><span>Carry verified context</span></a>
+          <a href="#bench"><strong>04 · Bench</strong><span>Run offline comparisons</span></a>
+        </nav>
+        <p class="privacy-note">Local browser processing · No account, telemetry or API key needed. The tools do not execute coding agents.</p>
+        <section id="optimize" class="controls-bar" aria-label="Optimization controls">
           <div class="controls-grid">
             <div class="control-field">
               <label for="target-select">Target Agent</label>
@@ -65,6 +72,7 @@
             </div>
           </div>
 
+          <label class="guard-toggle"><input type="checkbox" id="guarded-toggle"> Conservative mode: keep original on review or estimated expansion</label>
           <div class="presets-group" role="group" aria-label="Sample messy prompt presets">
             <span class="presets-label">Try sample:</span>
             <button type="button" class="preset-btn" data-preset="messy_app">Messy App Request</button>
@@ -77,7 +85,7 @@
           <section class="pane pane-input" aria-labelledby="raw-prompt-label">
             <div class="pane-header">
               <label id="raw-prompt-label" for="raw-prompt" class="pane-title">
-                Raw Thought / Gibberish Prompt
+                Original task
               </label>
               <span id="raw-token-estimate" class="token-pill" aria-live="off">~0 tokens</span>
             </div>
@@ -105,7 +113,7 @@
           <section class="pane pane-output" aria-labelledby="optimized-output-label">
             <div class="pane-header">
               <div class="output-title-group">
-                <h2 id="optimized-output-label" class="pane-title">Optimized Expert Prompt</h2>
+                <h2 id="optimized-output-label" class="pane-title">Compiled task</h2>
                 <span id="detected-persona" class="persona-badge" hidden>Auto-Detect</span>
               </div>
               <button type="button" id="copy-btn" class="btn btn-secondary" disabled>
@@ -119,19 +127,19 @@
 
             <div class="metrics-banner" role="region" aria-label="Token savings metrics">
               <div class="metric-card">
-                <span class="metric-label">Raw Tokens</span>
+                <span class="metric-label">Estimated raw tokens</span>
                 <strong id="metric-raw" class="metric-value">—</strong>
               </div>
               <div class="metric-card">
-                <span class="metric-label">Optimized Tokens</span>
+                <span class="metric-label">Estimated output tokens</span>
                 <strong id="metric-optimized" class="metric-value">—</strong>
               </div>
               <div class="metric-card">
-                <span class="metric-label">Saved %</span>
+                <span class="metric-label">Estimated savings</span>
                 <strong id="metric-saved" class="metric-value metric-accent">—</strong>
               </div>
               <div class="metric-card">
-                <span class="metric-label">Follow-ups Avoided</span>
+                <span class="metric-label">Heuristic follow-ups</span>
                 <strong id="metric-followups" class="metric-value">—</strong>
               </div>
             </div>
@@ -145,7 +153,7 @@
         <section class="audit-panel" aria-labelledby="audit-heading">
           <div class="audit-header">
             <h2 id="audit-heading" class="pane-title">Extraction &amp; Noise Audit</h2>
-            <span class="audit-subtitle">Exact signal extracted and filler stripped from your raw input</span>
+            <span class="audit-subtitle">Heuristically extracted signals; review against your original intent</span>
           </div>
 
           <div class="audit-grid">
@@ -182,6 +190,40 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <section id="guard" class="audit-panel module-panel" aria-labelledby="guard-heading">
+          <div class="audit-header">
+            <div><p class="module-kicker">02 / GUARD</p><h2 id="guard-heading" class="module-title">Check what changed.</h2></div>
+            <span class="version-pill">Heuristic · review required</span>
+          </div>
+          <p class="module-description">Compare the original above with a candidate. Guard highlights explicit constraints, identifiers and numeric details that may have drifted. It is not a semantic proof.</p>
+          <label for="guard-candidate" class="field-label">Candidate prompt (editable)</label>
+          <textarea id="guard-candidate" class="module-input" rows="6" placeholder="Optimize a prompt above or paste a candidate here..."></textarea>
+          <button type="button" class="btn btn-primary" id="guard-btn">Compare against original</button>
+          <p id="guard-status" role="status" class="module-status" aria-live="polite">No comparison yet.</p>
+          <div id="guard-results" class="guard-results"></div>
+        </section>
+        <section id="relay" class="audit-panel module-panel" aria-labelledby="relay-heading">
+          <div class="audit-header"><div><p class="module-kicker">03 / RELAY</p><h2 id="relay-heading" class="module-title">Take your task with you.</h2></div><span class="version-pill">Portable JSON</span></div>
+          <p class="module-description">Make an explicit handoff for another coding agent. Only the information entered here is included; hidden session state, credentials and native tool history are not restored.</p>
+          <div class="relay-grid">
+            <div><label class="field-label" for="relay-goal">Goal (required)</label><textarea class="module-input" id="relay-goal" rows="2" placeholder="Fix login without changing the API"></textarea></div>
+            <div><label class="field-label" for="relay-constraints">Constraints · one per line</label><textarea class="module-input" id="relay-constraints" rows="2" placeholder="No new dependencies"></textarea></div>
+            <div><label class="field-label" for="relay-decisions">Decisions · one per line</label><textarea class="module-input" id="relay-decisions" rows="3"></textarea></div>
+            <div><label class="field-label" for="relay-completed">Completed · one per line</label><textarea class="module-input" id="relay-completed" rows="3"></textarea></div>
+            <div><label class="field-label" for="relay-pending">Pending · one per line</label><textarea class="module-input" id="relay-pending" rows="3"></textarea></div>
+            <div><label class="field-label" for="relay-evidence">Evidence references · one per line</label><textarea class="module-input" id="relay-evidence" rows="3" placeholder="Commit or test log reference; don't include secrets"></textarea></div>
+          </div>
+          <div class="module-actions"><div class="control-field small-control"><label for="relay-target">Target</label><select id="relay-target"><option value="universal">Universal</option><option value="codex">Codex</option><option value="claude">Claude Code</option><option value="gemini">Gemini</option></select></div><button id="relay-btn" class="btn btn-primary" type="button">Create handoff</button><button id="relay-use" class="btn btn-ghost" type="button">Use original task</button><button id="relay-copy" class="btn btn-secondary" type="button" disabled>Copy handoff</button></div>
+          <p id="relay-status" class="module-status" role="status" aria-live="polite">Ready when you are.</p><pre id="relay-output" class="module-code" hidden></pre><details><summary>Inspect the portable capsule JSON</summary><pre id="relay-json" class="module-code">Create a handoff first.</pre></details>
+        </section>
+        <section id="bench" class="audit-panel module-panel" aria-labelledby="bench-heading">
+          <div class="audit-header"><div><p class="module-kicker">04 / BENCH</p><h2 id="bench-heading" class="module-title">Measure, don't guess.</h2></div><span class="version-pill">Offline fixture suite</span></div>
+          <p class="module-description">Run the built-in prompt fixtures with the selected target and compression above. Counts are token estimates and literal retention checks, not measured provider usage or real coding-task outcomes.</p>
+          <button id="bench-btn" class="btn btn-primary" type="button">Run benchmark</button>
+          <p id="bench-status" class="module-status" role="status" aria-live="polite">No benchmark has run.</p>
+          <div id="bench-results" class="bench-results"></div><details><summary>Inspect full report</summary><pre id="bench-json" class="module-code">Run the benchmark first.</pre></details>
         </section>
       </main>
     </div>

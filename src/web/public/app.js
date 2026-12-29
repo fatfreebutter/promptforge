@@ -1,3 +1,10 @@
+import { optimizePrompt, listPersonas } from './core/index.mjs';
+import { estimateTokens } from './core/analyzer.mjs';
+import { guardPrompt } from './core/guard.mjs';
+import { optimizeGuardedPrompt } from './core/guarded.mjs';
+import { createRelayCapsule, renderRelayCapsule } from './core/relay.mjs';
+import { benchmarkPrompts } from './core/bench.mjs';
+
 const PRESETS = {
   messy_app:
     "Hey um basically I really need you to like build a super fast personal finance dashboard web app in React and TypeScript with Tailwind CSS, please don't use any heavy charting libraries, make sure it's accessible and dark mode first, needs a CSV bank transaction importer, spending breakdown by category, and unit tests for the parser, thanks so much!",
@@ -39,7 +46,7 @@ let copyResetTimer = null;
 function estimateClientTokens(text) {
   const trimmed = text.trim();
   if (!trimmed) return 0;
-  return Math.max(1, Math.ceil(trimmed.length / 4));
+  return estimateTokens(trimmed);
 }
 
 function updateRawTokenEstimate() {
@@ -82,6 +89,8 @@ function renderChipList(container, items, chipClass, emptyLabel) {
 
 function renderResult(data) {
   lastOptimizedText = data.optimizedPrompt || '';
+  document.getElementById('guard-candidate').value = data.proposedPrompt || lastOptimizedText;
+  runGuard();
 
   els.optimizedOutput.textContent = lastOptimizedText || 'No output generated.';
   els.optimizedOutput.classList.toggle('is-empty', !lastOptimizedText);
@@ -132,6 +141,9 @@ function renderResult(data) {
 
 function resetOutput() {
   lastOptimizedText = '';
+  document.getElementById('guard-candidate').value = '';
+  document.getElementById('guard-results').replaceChildren();
+  document.getElementById('guard-status').textContent = 'No comparison yet.';
   els.optimizedOutput.textContent = 'Your token-efficient, expert-framed prompt will appear here.';
   els.optimizedOutput.classList.add('is-empty');
   els.copyBtn.disabled = true;
@@ -165,25 +177,17 @@ async function runOptimize() {
   setStatus('Optimizing prompt...');
 
   try {
-    const response = await fetch('/api/optimize', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt,
-        target: els.targetSelect.value,
-        persona: els.personaSelect.value || undefined,
-        compression: els.compressionSelect.value,
-      }),
+    const optimizer = document.getElementById('guarded-toggle').checked ? optimizeGuardedPrompt : optimizePrompt;
+    const data = await optimizer(prompt, {
+      target: els.targetSelect.value,
+      persona: els.personaSelect.value || undefined,
+      compression: els.compressionSelect.value,
+      useLlm: false,
     });
-
-    const data = await response.json();
-    if (!response.ok) {
-      throw new Error(data?.error || `Request failed (${response.status})`);
-    }
 
     renderResult(data);
     const personaName = data.persona?.title || 'Expert';
-    setStatus(`Optimized for ${data.target} using ${personaName}.`, 'success');
+    setStatus(data.gate?.decision === 'original' ? `Guarded fallback: original kept. ${data.gate.reasons.join(' ')}` : `Compiled for ${data.target} using ${personaName}.`, 'success');
   } catch (err) {
     setStatus(err.message || 'Failed to optimize prompt.', 'error');
   } finally {
@@ -223,10 +227,7 @@ async function copyOutput() {
 
 async function loadPersonas() {
   try {
-    const response = await fetch('/api/personas');
-    if (!response.ok) return;
-    const data = await response.json();
-    const personas = Array.isArray(data.personas) ? data.personas : [];
+    const personas = listPersonas();
 
     for (const persona of personas) {
       const option = document.createElement('option');
@@ -304,3 +305,59 @@ syncAgentBadges(els.targetSelect.value);
 updateRawTokenEstimate();
 initEvents();
 loadPersonas();
+
+
+const $ = id => document.getElementById(id);
+function addResult(container, tag, title, detail, good = false) {
+  const box = document.createElement('article'); box.className = 'result-card';
+  const badge = document.createElement('span'); badge.className = `result-tag${good ? ' good' : ''}`; badge.textContent = tag;
+  const heading = document.createElement('strong'); heading.textContent = title;
+  const caption = document.createElement('p'); caption.textContent = detail;
+  box.append(badge, heading, caption); container.append(box);
+}
+function runGuard() {
+  const out = $('guard-results'); out.replaceChildren();
+  try {
+    const original = els.rawPrompt.value.trim(); const candidate = $('guard-candidate').value.trim();
+    if (!original || !candidate) throw new Error('Enter the original and a candidate prompt first.');
+    const report = guardPrompt(original, candidate);
+    $('guard-status').textContent = `${report.verdict.toUpperCase()} · ${report.summary.preserved} preserved / ${report.summary.total} checks. ${report.limitations[0] || ''}`;
+    for (const check of report.checks) {
+      addResult(out, check.status, check.original || check.candidate || check.kind, [check.reason, check.candidate && check.original && check.candidate !== check.original ? `Candidate: ${check.candidate}` : ''].filter(Boolean).join(' · '), check.status === 'preserved');
+    }
+  } catch (error) { $('guard-status').textContent = error.message; }
+}
+$('guard-btn').addEventListener('click', runGuard);
+els.rawPrompt.addEventListener('input', () => { $('guard-results').replaceChildren(); $('guard-status').textContent = 'Original changed; compare again.'; });
+$('guard-candidate').addEventListener('input', () => { $('guard-results').replaceChildren(); $('guard-status').textContent = 'Candidate changed; compare again.'; });
+const lines = id => $(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
+let lastRelay = '';
+$('relay-use').addEventListener('click', () => { $('relay-goal').value = els.rawPrompt.value.trim(); $('relay-goal').focus(); });
+$('relay-btn').addEventListener('click', () => {
+  lastRelay = ''; $('relay-copy').disabled = true; $('relay-output').hidden = true; $('relay-output').textContent = ''; $('relay-json').textContent = 'No valid handoff yet.';
+  try {
+    const capsule = createRelayCapsule({ goal: $('relay-goal').value.trim(), constraints: lines('relay-constraints'), decisions: lines('relay-decisions'), completed: lines('relay-completed'), pending: lines('relay-pending'), evidence: lines('relay-evidence') });
+    lastRelay = renderRelayCapsule(capsule, { target: $('relay-target').value });
+    $('relay-output').textContent = lastRelay; $('relay-output').hidden = false;
+    $('relay-json').textContent = JSON.stringify(capsule, null, 2); $('relay-copy').disabled = false;
+    $('relay-status').textContent = 'Handoff created locally. Verify its contents before sharing with another agent.';
+  } catch (error) { $('relay-status').textContent = error.message; }
+});
+$('relay-copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(lastRelay); $('relay-status').textContent = 'Handoff copied.'; }
+  catch { $('relay-status').textContent = 'Select the handoff text to copy it manually.'; }
+});
+$('bench-btn').addEventListener('click', async () => {
+  const out = $('bench-results'); out.replaceChildren(); $('bench-json').textContent = 'Running…'; $('bench-btn').disabled = true;
+  try {
+    const report = await benchmarkPrompts(undefined, {target: els.targetSelect.value, compression: els.compressionSelect.value});
+    const s = report.summary;
+    $('bench-status').textContent = `${s.cases} fixture cases · ${s.originalEstimatedTokens} → ${s.optimizedEstimatedTokens} estimated tokens · ${s.preserved}/${s.requiredChecks} literal requirements preserved. Guarded: ${s.guardedEstimatedTokens} estimated tokens; ${s.guardedPreserved}/${s.requiredChecks} preserved; ${s.guardedFallbacks} original fallbacks.`;
+    for (const row of report.cases) {
+      const problems = row.criteria.filter(c=>['missing','added','invalid-baseline'].includes(c.status));
+      addResult(out, problems.length ? 'review' : 'no literal misses', row.id, `${row.originalEstimatedTokens} → ${row.optimizedEstimatedTokens} estimated tokens${problems.length ? ' · ' + problems.map(c=>`${c.status}: ${c.literal}`).join('; ') : ''}`, problems.length===0);
+    }
+    $('bench-json').textContent = JSON.stringify(report,null,2);
+  } catch(error) { $('bench-status').textContent = error.message; $('bench-json').textContent = 'No benchmark report.'; }
+  finally { $('bench-btn').disabled = false; }
+});

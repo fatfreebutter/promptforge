@@ -33,6 +33,8 @@ jobs:
           cp src/web/public/index.html _site/studio.html
           cp src/web/public/styles.css _site/styles.css
           cp src/web/public/app.js _site/app.js
+          mkdir -p _site/core
+          cp src/core/*.mjs _site/core/
           touch _site/.nojekyll
 
       - name: Setup Pages

@@ -7,6 +7,7 @@ import { optimizePrompt, analyzePrompt, listPersonas, TARGETS } from '../core/in
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const CORE_DIR = path.join(__dirname, '../core');
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
 
@@ -21,6 +22,9 @@ const STATIC_ROUTES = new Map([
   ['/landing.js', { file: 'landing.js', contentType: 'application/javascript; charset=utf-8' }],
   ['/styles.css', { file: 'styles.css', contentType: 'text/css; charset=utf-8' }],
   ['/app.js', { file: 'app.js', contentType: 'application/javascript; charset=utf-8' }],
+  ...['index', 'analyzer', 'formatters', 'personas', 'llm', 'guard', 'relay', 'bench', 'guarded'].map(name => [
+    `/core/${name}.mjs`, { file: `${name}.mjs`, root: CORE_DIR, contentType: 'application/javascript; charset=utf-8' },
+  ]),
 ]);
 
 function sendJson(res, statusCode, payload) {
@@ -35,7 +39,7 @@ function sendJson(res, statusCode, payload) {
 }
 
 async function sendStatic(res, routeInfo) {
-  const filePath = path.join(PUBLIC_DIR, routeInfo.file);
+  const filePath = path.join(routeInfo.root || PUBLIC_DIR, routeInfo.file);
   const content = await fs.readFile(filePath);
   res.writeHead(200, {
     'Content-Type': routeInfo.contentType,

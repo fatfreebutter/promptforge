@@ -4,6 +4,8 @@ import { enhanceWithLlm } from './llm.mjs';
 import { detectPersona, listPersonas } from './personas.mjs';
 
 export { TARGETS, COMPRESSION_LEVELS, analyzePrompt, diagnosePrompt, listPersonas };
+export { guardPrompt } from "./guard.mjs";
+export { createRelayCapsule, renderRelayCapsule } from "./relay.mjs";
 
 function estimateFollowupsSaved(analysis) {
   let saved = 1;

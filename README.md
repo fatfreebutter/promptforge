@@ -2,9 +2,9 @@
 
 # PromptForge
 
-**Turn messy, ambiguous prompts into token-saving, expert-framed instructions—before your coding agent wastes context on false starts.**
+**A local-first toolkit to compile, inspect, hand off and benchmark AI coding tasks.**
 
-**Zero Dependencies · Offline-First · MCP Server · Apple-Grade Landing Page + Studio**
+**Zero Dependencies · Offline-First · MCP Server · Interactive Studio**
 
 [![Node.js >= 20](https://img.shields.io/badge/node-%3E%3D20.0.0-111827?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Dependencies: Zero](https://img.shields.io/badge/dependencies-0-10b981?style=flat-square)](#security--safety-guarantee)
@@ -19,9 +19,9 @@ PromptForge is a universal, zero-dependency prompt optimizer built for **Claude 
 
 ## Why PromptForge?
 
-Coding agents perform dramatically better—and burn far fewer tokens—when given clear intent, constraints, and acceptance criteria on turn one.
+Clear intents and explicit constraints are helpful. PromptForge structures text, but cannot guarantee fewer tokens, fewer turns, or correct code. The built-in Bench reports where the optimizer expands prompts or loses literal details.
 
-- **Cuts token usage & follow-up turns**: Strips conversational filler, repetition, and noise (`compact`, `balanced`, and `detailed` compression modes) so agents spend context on code, not guesswork.
+- **Estimates token usage and potential follow-up turns**: Strips conversational filler, repetition, and noise (`compact`, `balanced`, and `detailed` compression modes) so agents spend context on code, not guesswork.
 - **Identifies the real problem**: Parses messy, rushed, or near-gibberish prompts to extract core intent, deliverables, constraints, and tech stack automatically.
 - **Applies senior/expert personas**: Matches your request to one of 8 domain-tuned personas (e.g., Staff Systems Engineer, Security Reviewer, Frontend Architect) or lets you override with `--persona`.
 - **Adapts to your agent**: Formats output specifically for `universal`, `claude`, `codex`, `antigravity`, or `cursor`.
@@ -48,7 +48,26 @@ Acceptance Criteria:
 
 ---
 
-## Security & Safety Guarantee
+## 2.0 preview: one toolkit, four modules
+
+```sh
+# Report likely intent drift against a supplied candidate
+node ./bin/promptforge.mjs guard "Fix login. Do not change the API." --against "Fix login. Change the API." --json
+# Opt into a conservative local gate; returns the original verbatim on review or estimated expansion
+node ./bin/promptforge.mjs optimize "Fix login. Do not change the API." --guarded --json
+# Or check the optimizer's own output; --strict returns 2 if review is needed
+node ./bin/promptforge.mjs guard "Fix the login bug. Preserve all existing sessions." --strict
+# Create a handoff from task details you explicitly enter
+printf '%s' '{"goal":"Fix login","constraints":["Preserve API"],"completed":["Reproduced error"],"pending":["Write regression test"],"evidence":["tests/login.test.mjs"]}' | node ./bin/promptforge.mjs relay - --target codex
+# Run real offline fixture comparisons; no agent or API call occurs
+node ./bin/promptforge.mjs bench --target codex --compression compact --json
+```
+
+Guard flags explicit textual constraints; it does not prove meaning or implementation correctness. Opt-in `--guarded` preserves the original verbatim if a proposed rewrite triggers review or expands estimated tokens. It is not a semantic guarantee. Relay creates a portable task capsule, not a native session import; its evidence is user-reported and secrets are rejected heuristically. Bench uses approximate token counts and literal fixture checks, **not** real model consumption or coding-task success. Results may show expansions and misses.
+
+The Web Studio runs the same modules locally in your browser, including on the static GitHub Pages build. The new landing page runs a real Guard comparison and a real fixture report. Read [the preview roadmap](./PROMPTFORGE_V2.md) for what is implemented and what remains.
+
+## Security and local execution
 
 PromptForge is engineered to be safe to run on proprietary codebases and developer machines:
 
@@ -58,7 +77,7 @@ PromptForge is engineered to be safe to run on proprietary codebases and develop
 | **100% local & offline by default** | All analysis, persona matching, and compression run locally on your CPU. No telemetry, no background network calls. |
 | **Localhost-only server** | `promptforge serve` binds strictly to `127.0.0.1`, enforces a static route allowlist, caps request bodies at 1 MB, and sets `X-Content-Type-Options: nosniff`. |
 | **Non-destructive installer** | `./install.sh --dry-run` previews every change. Existing MCP configurations are never overwritten. |
-| **24-test suite (6 security tests)** | Verified against DOM XSS sinks, static route/body-cap bypasses, prototype pollution, ReDoS (50 KB adversarial input), CLI shell-injection payloads, and malformed MCP JSON-RPC. |
+| **Automated test suite (including security tests)** | Verified against DOM XSS sinks, static route/body-cap bypasses, prototype pollution, ReDoS (50 KB adversarial input), CLI shell-injection payloads, and malformed MCP JSON-RPC. |
 
 ---
 
@@ -136,6 +155,9 @@ node ./src/mcp/server.mjs
 ```
 
 Exposed MCP tools:
+- `guard_prompt` (`original`, `candidate`)
+- `create_relay` (`handoff`, `target`)
+- `benchmark_prompts` (`target`, `compression`)
 - `optimize_prompt` (`prompt`, `target`, `persona`, `compression`)
 - `analyze_prompt` (`prompt`)
 - `list_personas`
@@ -144,7 +166,7 @@ Exposed MCP tools:
 
 ## Verification
 
-Run the full 24-test suite (core engine, CLI, MCP stdio server, web server, and 6 dedicated security tests):
+Run the test suite (core, Guard, Relay, Bench, CLI, MCP and browser server):
 
 ```bash
 npm test
@@ -159,7 +181,7 @@ promptforge/
 ├── bin/
 │   └── promptforge.mjs   # CLI entrypoint (optimize, analyze, personas, serve, mcp)
 ├── src/
-│   ├── core/             # Intent extraction, noise stripping, persona matching & formatters
+│   ├── core/             # Optimizer, Guard, Relay, Bench and formatters
 │   ├── mcp/
 │   │   └── server.mjs    # Zero-dependency JSON-RPC 2.0 MCP stdio server
 │   └── web/              # Localhost-only Web Studio & Landing Page server
@@ -168,7 +190,7 @@ promptforge/
 │   ├── codex/            # Codex SKILL.md + AGENTS.md snippet
 │   ├── antigravity/      # Antigravity SKILL.md
 │   └── cursor/           # Cursor .mdc rule + MCP snippet
-├── tests/                # 24 unit, integration, and security tests
+├── tests/                # Unit, integration, and security tests
 ├── install.sh            # Idempotent, dry-run-capable multi-agent installer
 └── package.json
 ```

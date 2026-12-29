@@ -1,7 +1,7 @@
 {
   "name": "promptforge",
-  "version": "1.0.0",
-  "description": "Universal token-saving prompt optimizer for Claude Code, Codex, Antigravity, and Cursor.",
+  "version": "2.0.0-beta.1",
+  "description": "Local-first toolkit for prompt optimization, intent review, agent handoffs, and offline benchmarks.",
   "type": "module",
   "main": "./src/core/index.mjs",
   "bin": {

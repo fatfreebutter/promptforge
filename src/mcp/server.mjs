@@ -6,11 +6,14 @@ import {
   listPersonas,
   TARGETS,
 } from "../core/index.mjs";
+import { guardPrompt } from "../core/guard.mjs";
+import { createRelayCapsule, renderRelayCapsule } from "../core/relay.mjs";
+import { benchmarkPrompts } from "../core/bench.mjs";
 
 const PROTOCOL_VERSION = "2024-11-05";
 const SERVER_INFO = {
   name: "promptforge",
-  version: "1.0.0",
+  version: "2.0.0-beta.1",
 };
 
 const DEFAULT_TARGETS = [
@@ -80,6 +83,23 @@ function getToolsDefinition() {
         },
         required: ["prompt"],
       },
+    },
+    {
+      name: "guard_prompt",
+      description: "Compare explicit constraints and details in original and candidate prompts. Offline heuristic; not semantic proof.",
+      inputSchema: { type: "object", properties: { original: { type: "string" }, candidate: { type: "string" } }, required: ["original", "candidate"] },
+    },
+    {
+      name: "create_relay",
+      description: "Build a portable handoff from user-supplied task facts. Does not read agent sessions, execute code, or verify evidence.",
+      inputSchema: { type: "object", properties: { handoff: { type: "object", properties: {
+        goal: { type: "string" }, constraints: { type: "array", items: { type: "string" } }, decisions: { type: "array", items: { type: "string" } }, completed: { type: "array", items: { type: "string" } }, pending: { type: "array", items: { type: "string" } }, evidence: { type: "array", items: { type: "string" } }, workspace: { type: "object", properties: { branch: { type: "string" }, commit: { type: "string" } } }
+      }, required: ["goal"] }, target: { type: "string", enum: ["universal", "codex", "claude", "gemini", "antigravity", "cursor"] } }, required: ["handoff"] },
+    },
+    {
+      name: "benchmark_prompts",
+      description: "Run the offline prompt fixture suite. Returns token estimates and literal checks, not measured coding-agent success.",
+      inputSchema: { type: "object", properties: { target: { type: "string", enum: getTargetEnum() }, compression: { type: "string", enum: ["compact", "balanced", "detailed"] } } },
     },
     {
       name: "list_personas",
@@ -168,6 +188,19 @@ async function handleToolCall(params) {
         break;
       }
 
+      case "guard_prompt": {
+        result = guardPrompt(args.original, args.candidate);
+        break;
+      }
+      case "create_relay": {
+        const capsule = createRelayCapsule(args.handoff);
+        result = { capsule, text: renderRelayCapsule(capsule, { target: args.target || "universal" }) };
+        break;
+      }
+      case "benchmark_prompts": {
+        result = await benchmarkPrompts(undefined, { target: args.target, compression: args.compression });
+        break;
+      }
       case "list_personas": {
         result = await listPersonas();
         break;
